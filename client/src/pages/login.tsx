@@ -18,14 +18,14 @@ export default function Login() {
               <span className="text-gold">.</span>
             </h1>
             <p className="text-gray-400">
-              Sign in to access your music library and exclusive content
+              One click to access your music library and exclusive content
             </p>
           </div>
 
           {/* Sign In Card */}
           <Card className="bg-gradient-to-br from-dark-gray to-darker-gray border-gold/20 shadow-2xl">
             <CardHeader>
-              <CardTitle className="text-center text-xl text-gold">Sign In</CardTitle>
+              <CardTitle className="text-center text-xl text-gold">Access Your Music</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Benefits */}
@@ -52,15 +52,21 @@ export default function Login() {
 
               {/* Sign In Button */}
               <div className="space-y-4">
-                <a href="/api/login" className="block">
-                  <Button className="w-full bg-gradient-to-r from-gold to-gold-dark text-black font-semibold py-3 hover:shadow-lg hover:shadow-gold/25 transition-all">
-                    Continue with Secure Login
-                  </Button>
-                </a>
+                <Button 
+                  onClick={() => window.location.href = '/api/login'}
+                  className="w-full bg-gradient-to-r from-gold to-gold-dark text-black font-semibold py-3 hover:shadow-lg hover:shadow-gold/25 transition-all"
+                >
+                  Enter Nesto Banks Music World
+                </Button>
                 
-                <p className="text-xs text-center text-gray-500">
-                  Powered by secure authentication. Your data is protected with industry-standard encryption.
-                </p>
+                <div className="text-xs text-center space-y-1">
+                  <p className="text-gray-500">
+                    Secure authentication • No passwords to remember
+                  </p>
+                  <p className="text-gray-400">
+                    New users automatically get an account
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -68,11 +74,11 @@ export default function Login() {
           {/* Footer */}
           <div className="text-center mt-8">
             <p className="text-gray-400 text-sm mb-4">
-              Don't have an account? The same button will create one for you!
+              ✓ Instant access • ✓ Secure • ✓ No forms to fill
             </p>
             <Link href="/">
               <Button variant="outline" className="border-gold/30 text-gold hover:bg-gold/10">
-                Back to Home
+                ← Back to Home
               </Button>
             </Link>
           </div>
