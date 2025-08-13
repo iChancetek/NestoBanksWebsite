@@ -45,12 +45,12 @@ export default function Landing() {
                 Listen Now
               </Button>
             </Link>
-            <a href="/api/login">
+            <Link href="/login">
               <Button variant="outline" className="bg-transparent border-2 border-gold text-gold px-8 py-4 rounded-full font-semibold text-lg hover:bg-gold hover:text-black transition-all duration-300">
                 <ShoppingCart className="w-4 h-4 mr-2" />
                 Sign Up to Buy Music
               </Button>
-            </a>
+            </Link>
           </div>
         </div>
         

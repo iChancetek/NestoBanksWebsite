@@ -58,7 +58,7 @@ export default function Dashboard() {
       return await apiRequest("POST", "/api/playlists", { name, description: `Created playlist: ${name}` });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['/api/playlists']);
+      queryClient.invalidateQueries({ queryKey: ['/api/playlists'] });
       setNewPlaylistName("");
       toast({ title: "Playlist Created", description: "Your new playlist has been created successfully." });
     },
@@ -72,7 +72,7 @@ export default function Dashboard() {
       return await apiRequest("POST", "/api/user/youtube", { youtubeChannelId: channelId });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['/api/auth/user']);
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       setYoutubeChannelId("");
       toast({ title: "YouTube Linked", description: "Your YouTube channel has been linked successfully." });
     },
@@ -106,7 +106,7 @@ export default function Dashboard() {
         variant: "destructive",
       });
       setTimeout(() => {
-        window.location.href = "/api/login";
+        window.location.href = "/login";
       }, 500);
       return;
     }
