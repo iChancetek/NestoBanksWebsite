@@ -71,6 +71,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/videos', isAuthenticated, async (req, res) => {
+    try {
+      const { title, youtubeId, thumbnailUrl, description, viewCount, publishedAt } = req.body;
+      
+      const video = await storage.createVideo({
+        title,
+        youtubeId,
+        thumbnailUrl,
+        description,
+        viewCount,
+        publishedAt: publishedAt ? new Date(publishedAt) : new Date(),
+      });
+      
+      res.json(video);
+    } catch (error) {
+      console.error("Error creating video:", error);
+      res.status(500).json({ message: "Failed to create video" });
+    }
+  });
+
   // Purchase routes
   app.get('/api/purchases', isAuthenticated, async (req: any, res) => {
     try {
