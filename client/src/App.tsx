@@ -35,8 +35,16 @@ function Router() {
           ) : !isAuthenticated ? (
             <>
               <Route path="/" component={Landing} />
-              <Route path="/music" component={Landing} />
-              <Route path="/videos" component={Landing} />
+              <Route path="/music" component={Music} />
+              <Route path="/videos" component={Videos} />
+              <Route path="/checkout" component={() => {
+                window.location.href = "/api/login";
+                return null;
+              }} />
+              <Route path="/dashboard" component={() => {
+                window.location.href = "/api/login";
+                return null;
+              }} />
               <Route component={Landing} />
             </>
           ) : (
