@@ -23,7 +23,11 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
 
   useEffect(() => {
     if (track.previewUrl) {
-      audioRef.current = new Audio(track.previewUrl);
+      // Convert @assets path to actual import path
+      const audioUrl = track.previewUrl.startsWith('@assets/') 
+        ? track.previewUrl.replace('@assets/', '/attached_assets/')
+        : track.previewUrl;
+      audioRef.current = new Audio(audioUrl);
       audioRef.current.addEventListener('ended', handlePreviewEnd);
     }
 

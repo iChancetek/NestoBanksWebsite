@@ -249,6 +249,7 @@ export default function Dashboard() {
                             size="sm"
                             variant="outline"
                             className="border-gold/50 text-gold hover:bg-gold hover:text-black"
+                            onClick={() => handleDownload(purchase.trackId)}
                           >
                             <Download className="w-4 h-4 mr-1" />
                             Download
