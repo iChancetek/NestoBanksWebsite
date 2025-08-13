@@ -53,6 +53,7 @@ export interface IStorage {
   // Video operations
   getVideos(): Promise<Video[]>;
   createVideo(video: InsertVideo): Promise<Video>;
+  deleteVideo(id: string): Promise<void>;
   
   // AI Knowledge operations
   getAiKnowledge(): Promise<AiKnowledge[]>;
@@ -185,6 +186,10 @@ export class DatabaseStorage implements IStorage {
   async createVideo(video: InsertVideo): Promise<Video> {
     const [newVideo] = await db.insert(videos).values(video).returning();
     return newVideo;
+  }
+
+  async deleteVideo(id: string): Promise<void> {
+    await db.delete(videos).where(eq(videos.id, id));
   }
 
   // AI Knowledge operations

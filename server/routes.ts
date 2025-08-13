@@ -346,6 +346,13 @@ async function initializeSampleData() {
     const existingVideoIds = existingVideos.map(v => v.youtubeId);
     const missingVideos = authenticVideoIds.filter(id => !existingVideoIds.includes(id));
     
+    // Clean up any non-authentic videos first
+    const nonAuthenticVideos = existingVideos.filter(v => !authenticVideoIds.includes(v.youtubeId));
+    for (const video of nonAuthenticVideos) {
+      await storage.deleteVideo(video.id);
+      console.log('Removed non-authentic video:', video.title);
+    }
+    
     // If we're missing authentic videos or have no videos at all, initialize them
     if (existingVideos.length === 0 || missingVideos.length > 0) {
       console.log('Initializing authentic Nesto Banks video content...');
