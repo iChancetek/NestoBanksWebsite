@@ -322,9 +322,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let relevantKnowledge: any[] = [];
       let response = "";
       
-      // About page keywords
+      // About page keywords - prioritize biography questions
       if (userMessage.includes('about') || userMessage.includes('biography') || userMessage.includes('story') || 
-          userMessage.includes('background') || userMessage.includes('bronx') || userMessage.includes('southern')) {
+          userMessage.includes('background') || userMessage.includes('bronx') || userMessage.includes('southern') ||
+          userMessage.includes('from') || userMessage.includes('born') || userMessage.includes('raised') ||
+          userMessage.includes('who is') || userMessage.includes('origin') || userMessage.includes('early') ||
+          userMessage.includes('childhood') || userMessage.includes('journey')) {
         relevantKnowledge = allKnowledge.filter(k => 
           k.category === 'about' || k.category === 'biography'
         );
@@ -358,9 +361,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           k.category === 'social'
         );
       }
-      // Navigation/general website questions
-      else if (userMessage.includes('page') || userMessage.includes('navigate') || userMessage.includes('website') ||
-               userMessage.includes('site') || userMessage.includes('how') || userMessage.includes('where')) {
+      // Navigation/general website questions - exclude biographical "where" questions
+      else if ((userMessage.includes('page') || userMessage.includes('navigate') || userMessage.includes('website') ||
+               userMessage.includes('site') || userMessage.includes('how')) && 
+               !userMessage.includes('where') && !userMessage.includes('from')) {
         relevantKnowledge = allKnowledge.filter(k => 
           k.category === 'navigation' || k.category === 'technical'
         );
@@ -378,10 +382,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // For biography/about questions, provide comprehensive background
         if (relevantKnowledge.some(k => k.category === 'biography' || k.category === 'about')) {
           const bioKnowledge = relevantKnowledge.filter(k => k.category === 'biography' || k.category === 'about');
-          if (bioKnowledge.length >= 2) {
-            response = `🎤 **About Nesto Banks:**\n\n${bioKnowledge[0].content}\n\n${bioKnowledge[1].content}`;
-          } else {
-            response = `🎤 **About Nesto Banks:**\n\n${bioKnowledge[0].content}`;
+          
+          // Handle specific "where from" questions first
+          if (userMessage.includes('from') || userMessage.includes('born') || userMessage.includes('raised')) {
+            const originKnowledge = bioKnowledge.find(k => k.topic.includes('Origin') || k.topic.includes('Origins'));
+            if (originKnowledge) {
+              response = originKnowledge.content;
+            } else {
+              response = `Nesto Banks is from the Bronx, New York. He was born and raised in the vibrant heart of the Bronx, but his roots and spirit have always been tied to the South, carrying within him a unique blend of cultures, stories, and rhythms from both regions.`;
+            }
+          }
+          // General biography questions
+          else {
+            if (bioKnowledge.length >= 2) {
+              response = `**About Nesto Banks:**\n\n${bioKnowledge[0].content}\n\n${bioKnowledge[1].content}`;
+            } else {
+              response = `**About Nesto Banks:**\n\n${bioKnowledge[0].content}`;
+            }
           }
         }
         // For music questions, provide track details and pricing
