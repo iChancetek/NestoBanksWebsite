@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupCustomAuth, isCustomAuthenticated } from "./customAuthSystem";
 import { insertPurchaseSchema } from "@shared/schema";
 
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -16,7 +16,7 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
-  await setupAuth(app);
+  await setupCustomAuth(app);
 
   // Serve audio files from attached_assets
   app.use('/attached_assets', express.static('attached_assets'));
@@ -24,17 +24,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize sample data
   await initializeSampleData();
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Note: Auth routes are now handled in customAuthSystem.ts
 
   // Track routes
   app.get('/api/tracks', async (req, res) => {
