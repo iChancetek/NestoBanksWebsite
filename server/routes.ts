@@ -313,22 +313,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/ai/chat', async (req, res) => {
     try {
       const { message } = req.body;
+      const userMessage = message.toLowerCase();
       
-      // Simple keyword-based responses for MVP
-      const responses = [
-        "🎵 Nesto Banks' latest track 'Steppin Out' is available for $1.99! It's getting amazing reviews from fans worldwide.",
-        "🎤 Nesto is currently working on his debut album, set to release next year. Stay tuned for more updates!",
-        "📅 Check out his upcoming live performances on the website. Tickets are selling fast!",
-        "🎧 You can preview 45 seconds of 'Steppin Out' right here on the site before purchasing.",
-        "✨ Nesto Banks combines contemporary beats with soulful melodies - a truly unique sound in today's music scene."
-      ];
+      // Get relevant knowledge from database
+      const allKnowledge = await storage.getAiKnowledge();
       
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+      // Find most relevant knowledge based on keywords
+      let relevantKnowledge = [];
+      let response = "";
       
-      res.json({ response: randomResponse });
+      // About page keywords
+      if (userMessage.includes('about') || userMessage.includes('biography') || userMessage.includes('story') || 
+          userMessage.includes('background') || userMessage.includes('bronx') || userMessage.includes('southern')) {
+        relevantKnowledge = allKnowledge.filter(k => 
+          k.category === 'about' || k.category === 'biography'
+        );
+      }
+      // Music page keywords
+      else if (userMessage.includes('music') || userMessage.includes('track') || userMessage.includes('song') || 
+               userMessage.includes('steppin') || userMessage.includes('everybody') || userMessage.includes('album') ||
+               userMessage.includes('buy') || userMessage.includes('purchase') || userMessage.includes('price')) {
+        relevantKnowledge = allKnowledge.filter(k => 
+          k.category === 'music'
+        );
+      }
+      // Videos page keywords
+      else if (userMessage.includes('video') || userMessage.includes('youtube') || userMessage.includes('watch') ||
+               userMessage.includes('live') || userMessage.includes('performance') || userMessage.includes('interview')) {
+        relevantKnowledge = allKnowledge.filter(k => 
+          k.category === 'videos'
+        );
+      }
+      // Account/technical keywords
+      else if (userMessage.includes('account') || userMessage.includes('login') || userMessage.includes('dashboard') ||
+               userMessage.includes('playlist') || userMessage.includes('favorite') || userMessage.includes('purchase history')) {
+        relevantKnowledge = allKnowledge.filter(k => 
+          k.category === 'account' || k.category === 'features'
+        );
+      }
+      // Social media keywords
+      else if (userMessage.includes('social') || userMessage.includes('tiktok') || userMessage.includes('facebook') ||
+               userMessage.includes('instagram') || userMessage.includes('follow')) {
+        relevantKnowledge = allKnowledge.filter(k => 
+          k.category === 'social'
+        );
+      }
+      // Navigation/general website questions
+      else if (userMessage.includes('page') || userMessage.includes('navigate') || userMessage.includes('website') ||
+               userMessage.includes('site') || userMessage.includes('how') || userMessage.includes('where')) {
+        relevantKnowledge = allKnowledge.filter(k => 
+          k.category === 'navigation' || k.category === 'technical'
+        );
+      }
+      // General greeting or help
+      else if (userMessage.includes('hello') || userMessage.includes('hi') || userMessage.includes('help') ||
+               userMessage.includes('what') || userMessage.includes('who')) {
+        relevantKnowledge = allKnowledge.filter(k => 
+          k.category === 'biography'
+        ).slice(0, 1); // Just one biographical entry for general questions
+      }
+      
+      // Generate response based on relevant knowledge
+      if (relevantKnowledge.length > 0) {
+        // Use the most relevant piece of knowledge
+        const knowledge = relevantKnowledge[0];
+        response = `${knowledge.content}\n\nIs there anything specific you'd like to know more about?`;
+      } else {
+        // Fallback responses for unclear queries
+        const fallbackResponses = [
+          "I can help you learn about Nesto Banks! Ask me about his biography (About page), his music tracks and pricing (Music page), or his video content (Videos page).",
+          "I have comprehensive information about Nesto Banks' story, his music library, video gallery, and website features. What would you like to explore?",
+          "Feel free to ask me about Nesto's background, his tracks like 'Steppin Out' and 'The Southern Soul Version of Everybody', or his video content. I'm here to help!",
+          "I can provide details about Nesto Banks' journey from the Bronx, his available music for purchase, video gallery, or help you navigate the website. What interests you most?"
+        ];
+        response = fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
+      }
+      
+      res.json({ response });
     } catch (error) {
       console.error("AI chat error:", error);
-      res.status(500).json({ message: "AI service unavailable" });
+      res.status(500).json({ message: "AI assistant is temporarily unavailable. Please try again." });
     }
   });
 
