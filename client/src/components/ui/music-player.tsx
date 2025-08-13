@@ -50,16 +50,20 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           : sourceUrl;
         
         // Proper URL encoding for mobile compatibility
-        audioUrl = audioUrl?.replace(/\s+/g, '%20');
+        audioUrl = audioUrl?.replace(/\s+/g, '%20') || '';
         
         console.log('Setting up audio with URL:', audioUrl);
         
         // Create audio element with mobile-optimized settings
         audioRef.current = new Audio();
-        audioRef.current.preload = 'metadata'; // Changed to metadata for better mobile support
+        audioRef.current.preload = 'none'; // Critical for mobile - no preloading
         audioRef.current.crossOrigin = 'anonymous';
         audioRef.current.volume = 0.7;
-        (audioRef.current as any).playsInline = true; // Critical for iOS
+        
+        // iOS-specific attributes - critical for mobile compatibility
+        audioRef.current.setAttribute('playsinline', 'true');
+        audioRef.current.setAttribute('webkit-playsinline', 'true');
+        audioRef.current.setAttribute('controls', 'false');
         
         // Add event listeners before setting src
         audioRef.current.addEventListener('ended', handlePreviewEnd);
@@ -85,7 +89,9 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
         });
         
         // Set source
-        audioRef.current.src = audioUrl;
+        if (audioUrl) {
+          audioRef.current.src = audioUrl;
+        }
         
         // Mark as ready for mobile (no preloading)
         setAudioReady(true);
@@ -275,13 +281,13 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
   };
 
   return (
-    <div className="bg-black/50 rounded-xl p-6 mb-6 border border-gold/20">
+    <div className="bg-black/50 rounded-xl p-6 mb-6 border border-gold/20 mobile-safe-area">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center">
           <Button
             onClick={togglePlayback}
             disabled={isLoading}
-            className="bg-gold hover:bg-gold-dark text-black w-12 h-12 rounded-full mr-4 disabled:opacity-50"
+            className="bg-gold hover:bg-gold-dark text-black w-12 h-12 rounded-full mr-4 disabled:opacity-50 mobile-button touch-friendly"
             size="icon"
           >
             {isLoading ? (
@@ -331,7 +337,7 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
       <div className="flex gap-3">
         <Button
           onClick={onPurchaseClick}
-          className="flex-1 bg-gradient-to-r from-gold to-gold-dark hover:shadow-lg hover:shadow-gold/25 text-black font-semibold"
+          className="flex-1 bg-gradient-to-r from-gold to-gold-dark hover:shadow-lg hover:shadow-gold/25 text-black font-semibold mobile-button touch-friendly"
         >
           <ShoppingCart className="w-4 h-4 mr-2" />
           {isFullTrack ? "Purchase & Download" : "Purchase Track"}
