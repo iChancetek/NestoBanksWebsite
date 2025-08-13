@@ -95,9 +95,18 @@ export default function Videos() {
                 <CardContent className="p-0">
                   <div className="relative">
                     <img 
-                      src={video.thumbnailUrl || 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&h=450'} 
+                      src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`} 
                       alt={video.title}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                      onError={(e) => {
+                        // Fallback to mqdefault if hqdefault fails
+                        const img = e.target as HTMLImageElement;
+                        if (img.src.includes('hqdefault')) {
+                          img.src = `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`;
+                        } else if (img.src.includes('mqdefault')) {
+                          img.src = `https://img.youtube.com/vi/${video.youtubeId}/default.jpg`;
+                        }
+                      }}
                     />
                     <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all flex items-center justify-center">
                       <div className="w-16 h-16 bg-gold/90 rounded-full flex items-center justify-center group-hover:bg-gold transition-colors">
