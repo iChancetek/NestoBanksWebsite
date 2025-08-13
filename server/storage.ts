@@ -176,11 +176,18 @@ export class DatabaseStorage implements IStorage {
 
   // Video operations
   async getVideos(): Promise<Video[]> {
-    return await db
+    const allVideos = await db
       .select()
       .from(videos)
       .where(eq(videos.isActive, true))
       .orderBy(desc(videos.publishedAt));
+    
+    // Sort videos with "Steppin Out" first, then the rest
+    return allVideos.sort((a, b) => {
+      if (a.title.includes('Steppin Out')) return -1;
+      if (b.title.includes('Steppin Out')) return 1;
+      return 0;
+    });
   }
 
   async createVideo(video: InsertVideo): Promise<Video> {
