@@ -39,6 +39,33 @@ export default function Videos() {
     );
   }
 
+  // Show empty state when no videos
+  if (!videos || videos.length === 0) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-20">
+        <div className="container mx-auto px-4 lg:px-8 py-20">
+          <div className="text-center py-32">
+            <div className="max-w-lg mx-auto">
+              <h1 className="font-poppins font-bold text-4xl md:text-5xl mb-4">
+                Video Gallery
+                <span className="text-gold">.</span>
+              </h1>
+              <p className="text-gray-400 text-lg mb-8">
+                No videos available at the moment
+              </p>
+              <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gray-800 flex items-center justify-center">
+                <Play className="w-10 h-10 text-gray-600" />
+              </div>
+              <p className="text-gray-500 text-sm">
+                Check back later for new content
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const openYouTubeVideo = (youtubeId: string) => {
     // Open the specific YouTube channel as provided
     window.open(`https://www.youtube.com/channel/${youtubeId}`, '_blank');
