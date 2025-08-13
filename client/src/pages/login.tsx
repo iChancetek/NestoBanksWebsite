@@ -54,8 +54,10 @@ export default function Login() {
       toast({ title: "Welcome back!", description: "You've been signed in successfully." });
       setLocation("/dashboard");
     },
-    onError: (error: Error) => {
-      toast({ title: "Sign In Failed", description: error.message, variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Login error:", error);
+      const message = error?.message || "Sign in failed. Please try again.";
+      toast({ title: "Sign In Failed", description: message, variant: "destructive" });
     },
   });
 
@@ -68,8 +70,10 @@ export default function Login() {
       toast({ title: "Welcome to Nesto Banks!", description: "Your account has been created successfully." });
       setLocation("/dashboard");
     },
-    onError: (error: Error) => {
-      toast({ title: "Sign Up Failed", description: error.message, variant: "destructive" });
+    onError: (error: any) => {
+      console.error("Signup error:", error);
+      const message = error?.message || "Account creation failed. Please try again.";
+      toast({ title: "Sign Up Failed", description: message, variant: "destructive" });
     },
   });
   return (

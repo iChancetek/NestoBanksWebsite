@@ -23,6 +23,7 @@ export function getCustomSession() {
       httpOnly: true,
       secure: false, // Set to true in production with HTTPS
       maxAge: sessionTtl,
+      sameSite: 'lax',
     },
   });
 }
@@ -120,9 +121,13 @@ export async function setupCustomAuth(app: Express) {
   });
 
   // Get current user endpoint
-  app.get("/api/auth/user", isCustomAuthenticated, async (req, res) => {
+  app.get("/api/auth/user", async (req, res) => {
     try {
-      const userId = (req.session as any).userId;
+      const userId = (req.session as any)?.userId;
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      
       const user = await storage.getUser(userId);
       if (!user) {
         return res.status(401).json({ message: "User not found" });
