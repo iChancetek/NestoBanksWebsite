@@ -1,5 +1,5 @@
 import { Music } from "lucide-react";
-import { SiInstagram, SiYoutube, SiSpotify, SiX, SiVisa, SiMastercard } from "react-icons/si";
+import { SiInstagram, SiYoutube, SiSpotify, SiX, SiFacebook, SiVisa, SiMastercard } from "react-icons/si";
 
 export function Footer() {
   return (
@@ -27,6 +27,9 @@ export function Footer() {
             </div>
             
             <div className="flex justify-center space-x-6 mt-6">
+              <a href="https://www.facebook.com/nesto.banks.7" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-dark-gray border border-gold/30 rounded-full flex items-center justify-center hover:bg-gold hover:text-black transition-all duration-300 group">
+                <SiFacebook className="w-4 h-4 group-hover:scale-110 transition-transform" />
+              </a>
               <a href="#" className="w-10 h-10 bg-dark-gray border border-gold/30 rounded-full flex items-center justify-center hover:bg-gold hover:text-black transition-all duration-300 group">
                 <SiInstagram className="w-4 h-4 group-hover:scale-110 transition-transform" />
               </a>
