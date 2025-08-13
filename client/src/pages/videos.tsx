@@ -9,7 +9,6 @@ export default function Videos() {
     queryKey: ['/api/videos'],
     staleTime: 0, // Force fresh data
     refetchOnMount: true,
-    refetchInterval: false, // Prevent automatic refetching
   });
 
   if (isLoading) {
@@ -87,7 +86,7 @@ export default function Videos() {
         
         {videos && videos.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {videos.map((video) => (
+            {videos.map((video: Video) => (
               <Card 
                 key={video.id} 
                 className="group cursor-pointer bg-dark-gray border-gold/20 hover:border-gold/40 transition-all duration-300 transform hover:-translate-y-2 overflow-hidden shadow-lg hover:shadow-2xl"

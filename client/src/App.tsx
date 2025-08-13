@@ -74,6 +74,7 @@ function App() {
   useEffect(() => {
     queryClient.invalidateQueries({ queryKey: ['/api/tracks'] });
     queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
+    queryClient.removeQueries({ queryKey: ['/api/videos'] }); // Force remove cached videos
   }, []);
 
   return (
