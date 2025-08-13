@@ -81,7 +81,6 @@ export default function Music() {
         
         {tracks && tracks.length > 0 ? (
           <div className="max-w-4xl mx-auto space-y-8">
-            <MobileAudioTest />
             {tracks.map((track) => (
               <Card 
                 key={track.id} 

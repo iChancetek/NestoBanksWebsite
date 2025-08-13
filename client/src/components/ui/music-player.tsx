@@ -21,7 +21,9 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
-  const previewDuration = 45; // 45 seconds preview
+  // Determine if this is a full track or preview based on price and full URL
+  const isFullTrack = track.fullUrl && track.fullUrl !== track.previewUrl;
+  const previewDuration = isFullTrack ? Infinity : 45; // Full track or 45 seconds preview
 
   useEffect(() => {
     const setupAudio = () => {
@@ -41,13 +43,14 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           audioRef.current = null;
         }
 
-        // Convert @assets path to actual import path 
-        let audioUrl = track.previewUrl.startsWith('@assets/') 
-          ? track.previewUrl.replace('@assets/', '/attached_assets/')
-          : track.previewUrl;
+        // Convert @assets path to actual import path - use full URL if available
+        const sourceUrl = isFullTrack ? track.fullUrl : track.previewUrl;
+        let audioUrl = sourceUrl?.startsWith('@assets/') 
+          ? sourceUrl.replace('@assets/', '/attached_assets/')
+          : sourceUrl;
         
         // Proper URL encoding for mobile compatibility
-        audioUrl = audioUrl.replace(/\s+/g, '%20');
+        audioUrl = audioUrl?.replace(/\s+/g, '%20');
         
         console.log('Setting up audio with URL:', audioUrl);
         
@@ -222,7 +225,7 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
               setCurrentTime(time);
               setProgress((time / previewDuration) * 100);
               
-              if (time >= previewDuration) {
+              if (!isFullTrack && time >= previewDuration) {
                 audioRef.current.pause();
                 setIsPlaying(false);
                 if (intervalRef.current) {
@@ -292,9 +295,9 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           <div>
             <div className="font-medium text-white">{track.title}</div>
             <div className="text-sm text-gray-400">
-              {isLoading ? "Loading preview..." : 
-               audioReady ? "Preview Available" : 
-               "Tap to load preview"}
+              {isLoading ? `Loading ${isFullTrack ? "full track" : "preview"}...` : 
+               audioReady ? (isFullTrack ? "Full Track Available" : "Preview Available") : 
+               `Tap to load ${isFullTrack ? "full track" : "preview"}`}
             </div>
           </div>
         </div>
@@ -305,7 +308,7 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
         <Progress value={progress} className="w-full h-2 bg-gray-700" />
         <div className="flex justify-between text-xs text-gray-400 mt-2">
           <span>{formatTime(currentTime)}</span>
-          <span>0:45 (Preview)</span>
+          <span>{isFullTrack ? track.duration || "Full Track" : "0:45 (Preview)"}</span>
         </div>
       </div>
       
@@ -331,7 +334,7 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           className="flex-1 bg-gradient-to-r from-gold to-gold-dark hover:shadow-lg hover:shadow-gold/25 text-black font-semibold"
         >
           <ShoppingCart className="w-4 h-4 mr-2" />
-          Purchase Track
+          {isFullTrack ? "Purchase & Download" : "Purchase Track"}
         </Button>
         <Button
           variant="outline"
