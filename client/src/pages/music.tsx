@@ -10,6 +10,8 @@ import type { Track } from "@shared/schema";
 export default function Music() {
   const { data: tracks, isLoading } = useQuery<Track[]>({
     queryKey: ['/api/tracks'],
+    staleTime: 0, // Force fresh data
+    refetchOnMount: true,
   });
   
   const { isAuthenticated } = useAuth();

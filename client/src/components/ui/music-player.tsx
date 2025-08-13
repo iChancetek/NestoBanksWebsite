@@ -23,18 +23,53 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
 
   useEffect(() => {
     if (track.previewUrl) {
-      // Convert @assets path to actual import path
-      const audioUrl = track.previewUrl.startsWith('@assets/') 
-        ? track.previewUrl.replace('@assets/', '/attached_assets/')
-        : track.previewUrl;
-      audioRef.current = new Audio(audioUrl);
-      audioRef.current.addEventListener('ended', handlePreviewEnd);
+      try {
+        // Convert @assets path to actual import path and handle URL encoding
+        let audioUrl = track.previewUrl.startsWith('@assets/') 
+          ? track.previewUrl.replace('@assets/', '/attached_assets/')
+          : track.previewUrl;
+        
+        // Encode the URL properly for spaces and special characters
+        audioUrl = encodeURI(audioUrl);
+        
+        console.log('Setting up audio with URL:', audioUrl);
+        console.log('Track preview URL from props:', track.previewUrl);
+        
+        // Reset states when changing tracks
+        setIsPlaying(false);
+        setCurrentTime(0);
+        setProgress(0);
+        setShowPurchasePrompt(false);
+        
+        audioRef.current = new Audio(audioUrl);
+        
+        // Add error handling for audio loading
+        audioRef.current.addEventListener('error', (e) => {
+          console.error('Audio loading error:', e);
+          toast({
+            title: "Audio Loading Error",
+            description: "Failed to load audio preview. Please refresh the page.",
+            variant: "destructive",
+          });
+        });
+        
+        audioRef.current.addEventListener('loadeddata', () => {
+          console.log('Audio loaded successfully');
+        });
+        
+        audioRef.current.addEventListener('ended', handlePreviewEnd);
+      } catch (error) {
+        console.error('Audio setup error:', error);
+      }
     }
 
     return () => {
       if (audioRef.current) {
         audioRef.current.removeEventListener('ended', handlePreviewEnd);
+        audioRef.current.removeEventListener('error', () => {});
+        audioRef.current.removeEventListener('loadeddata', () => {});
         audioRef.current.pause();
+        audioRef.current = null;
       }
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
@@ -56,37 +91,73 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
     });
   };
 
-  const togglePlayback = () => {
-    if (!audioRef.current) return;
+  const togglePlayback = async () => {
+    if (!audioRef.current) {
+      console.error('Audio reference is null');
+      toast({
+        title: "Audio Not Available",
+        description: "Audio preview is not available. Please refresh the page.",
+        variant: "destructive",
+      });
+      return;
+    }
 
-    if (isPlaying) {
-      audioRef.current.pause();
+    try {
+      if (isPlaying) {
+        audioRef.current.pause();
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+        setIsPlaying(false);
+      } else {
+        // Limit to 45 seconds
+        if (currentTime >= previewDuration) {
+          handlePreviewEnd();
+          return;
+        }
+        
+        // Wait for audio to be loaded if needed
+        if (audioRef.current.readyState < 2) {
+          console.log('Audio not ready, loading...');
+          await new Promise((resolve, reject) => {
+            if (audioRef.current) {
+              audioRef.current.addEventListener('canplay', resolve, { once: true });
+              audioRef.current.addEventListener('error', reject, { once: true });
+              audioRef.current.load();
+            } else {
+              reject(new Error('Audio element not available'));
+            }
+          });
+        }
+        
+        await audioRef.current.play();
+        setIsPlaying(true);
+        intervalRef.current = setInterval(() => {
+          if (audioRef.current) {
+            const time = audioRef.current.currentTime;
+            setCurrentTime(time);
+            setProgress((time / previewDuration) * 100);
+            
+            if (time >= previewDuration) {
+              audioRef.current.pause();
+              setIsPlaying(false);
+              handlePreviewEnd();
+            }
+          }
+        }, 1000);
+      }
+    } catch (error) {
+      console.error('Audio playback error:', error);
+      setIsPlaying(false);
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
-    } else {
-      // Limit to 45 seconds
-      if (currentTime >= previewDuration) {
-        handlePreviewEnd();
-        return;
-      }
-      
-      audioRef.current.play();
-      intervalRef.current = setInterval(() => {
-        if (audioRef.current) {
-          const time = audioRef.current.currentTime;
-          setCurrentTime(time);
-          setProgress((time / previewDuration) * 100);
-          
-          if (time >= previewDuration) {
-            audioRef.current.pause();
-            handlePreviewEnd();
-          }
-        }
-      }, 1000);
+      toast({
+        title: "Playback Error",
+        description: "Unable to play audio. Please try again or refresh the page.",
+        variant: "destructive",
+      });
     }
-    
-    setIsPlaying(!isPlaying);
   };
 
   const formatTime = (seconds: number) => {
