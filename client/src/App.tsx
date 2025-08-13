@@ -13,6 +13,7 @@ import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import Music from "@/pages/music";
 import Videos from "@/pages/videos";
+import About from "@/pages/about";
 import Checkout from "@/pages/checkout";
 import Dashboard from "@/pages/dashboard";
 import Login from "@/pages/login";
@@ -39,6 +40,7 @@ function Router() {
               <Route path="/" component={Landing} />
               <Route path="/music" component={Music} />
               <Route path="/videos" component={Videos} />
+              <Route path="/about" component={About} />
               <Route path="/login" component={Login} />
               <Route path="/checkout" component={() => {
                 window.location.href = "/login";
@@ -55,6 +57,7 @@ function Router() {
               <Route path="/" component={Home} />
               <Route path="/music" component={Music} />
               <Route path="/videos" component={Videos} />
+              <Route path="/about" component={About} />
               <Route path="/login" component={Login} />
               <Route path="/checkout" component={Checkout} />
               <Route path="/dashboard" component={Dashboard} />
