@@ -498,58 +498,8 @@ async function initializeSampleData() {
       console.log('Removed non-authentic video:', video.title);
     }
     
-    // If we're missing authentic videos or have no videos at all, initialize them
-    if (existingVideos.length === 0 || missingVideos.length > 0) {
-      console.log('Initializing authentic Nesto Banks video content...');
-      await storage.createVideo({
-        title: "Nesto Banks - R U Ready",
-        youtubeId: "T0IY9K65g8A",
-        thumbnailUrl: "https://img.youtube.com/vi/T0IY9K65g8A/hqdefault.jpg",
-        description: "Official music video from Nesto Banks",
-        viewCount: "2.8K",
-        publishedAt: new Date("2023-08-15"),
-      });
-
-      await storage.createVideo({
-        title: "Nesto Banks - Steppin Out",
-        youtubeId: "Yn2m7-zUHOw",
-        thumbnailUrl: "https://img.youtube.com/vi/Yn2m7-zUHOw/hqdefault.jpg",
-        description: "Latest single from Nesto Banks featuring his signature style",
-        viewCount: "1.2K",
-        publishedAt: new Date("2023-09-20"),
-      });
-
-      await storage.createVideo({
-        title: "Nesto Banks - Live Performance",
-        youtubeId: "U3HMUIEca1A",
-        thumbnailUrl: "https://img.youtube.com/vi/U3HMUIEca1A/hqdefault.jpg",
-        description: "High-energy live performance showcasing Nesto's stage presence",
-        viewCount: "856",
-        publishedAt: new Date("2023-07-10"),
-      });
-
-      await storage.createVideo({
-        title: "Nesto Banks - Behind the Music",
-        youtubeId: "xqcC7BSOpFQ",
-        thumbnailUrl: "https://img.youtube.com/vi/xqcC7BSOpFQ/hqdefault.jpg",
-        description: "Exclusive behind-the-scenes content and studio sessions",
-        viewCount: "1.5K",
-        publishedAt: new Date("2023-06-25"),
-      });
-
-      await storage.createVideo({
-        title: "Nesto Banks - Official Interview",
-        youtubeId: "T3RDoOqLOHA",
-        thumbnailUrl: "https://img.youtube.com/vi/T3RDoOqLOHA/hqdefault.jpg",
-        description: "In-depth interview discussing his musical journey and inspirations",
-        viewCount: "3.1K",
-        publishedAt: new Date("2023-05-18"),
-      });
-      
-      console.log('Authentic Nesto Banks videos initialized successfully');
-    } else {
-      console.log('Authentic Nesto Banks videos already present in database');
-    }
+    // User has specified only 3 videos - don't auto-initialize others
+    console.log('Video initialization disabled - user has custom video configuration');
   } catch (error) {
     console.error("Error initializing sample data:", error);
   }

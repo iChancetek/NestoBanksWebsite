@@ -176,18 +176,143 @@ export class DatabaseStorage implements IStorage {
 
   // Video operations
   async getVideos(): Promise<Video[]> {
-    const allVideos = await db
+    return await db
       .select()
       .from(videos)
       .where(eq(videos.isActive, true))
-      .orderBy(desc(videos.publishedAt));
+      .orderBy(videos.displayOrder);
+  }
+
+  async createVideo(video: InsertVideo): Promise<Video> {
+    const [newVideo] = await db.insert(videos).values(video).returning();
+    return newVideo;
+  }
+
+  async deleteVideo(id: string): Promise<void> {
+    await db.delete(videos).where(eq(videos.id, id));
+  }
+
+  // AI Knowledge operations
+  async getAiKnowledge(): Promise<AiKnowledge[]> {
+    return await db.select().from(aiKnowledge).where(eq(aiKnowledge.isActive, true));
+  }
+
+  async createAiKnowledge(knowledge: InsertAiKnowledge): Promise<AiKnowledge> {
+    const [newKnowledge] = await db.insert(aiKnowledge).values(knowledge).returning();
+    return newKnowledge;
+  }
+
+  // Playlist operations
+  async createPlaylist(playlist: InsertPlaylist): Promise<Playlist> {
+    const [newPlaylist] = await db.insert(playlists).values(playlist).returning();
+    return newPlaylist;
+  }
+
+  async getPlaylistsByUser(userId: string): Promise<Playlist[]> {
+    return await db
+      .select()
+      .from(playlists)
+      .where(eq(playlists.userId, userId))
+      .orderBy(desc(playlists.createdAt));
+  }
+
+  async getPlaylist(id: string): Promise<Playlist | undefined> {
+    const [playlist] = await db.select().from(playlists).where(eq(playlists.id, id));
+    return playlist;
+  }
+
+  async addTrackToPlaylist(playlistId: string, trackId: string): Promise<PlaylistTrack> {
+    const existingTracks = await db
+      .select()
+      .from(playlistTracks)
+      .where(eq(playlistTracks.playlistId, playlistId));
     
-    // Sort videos with "Steppin Out" first, then the rest
-    return allVideos.sort((a, b) => {
-      if (a.title.includes('Steppin Out')) return -1;
-      if (b.title.includes('Steppin Out')) return 1;
-      return 0;
-    });
+    const position = (existingTracks.length + 1).toString();
+    
+    const [playlistTrack] = await db
+      .insert(playlistTracks)
+      .values({
+        playlistId,
+        trackId,
+        position,
+      })
+      .returning();
+    return playlistTrack;
+  }
+
+  async removeTrackFromPlaylist(playlistId: string, trackId: string): Promise<void> {
+    await db
+      .delete(playlistTracks)
+      .where(eq(playlistTracks.playlistId, playlistId));
+  }
+
+  async getPlaylistTracks(playlistId: string): Promise<PlaylistTrack[]> {
+    return await db
+      .select()
+      .from(playlistTracks)
+      .where(eq(playlistTracks.playlistId, playlistId))
+      .orderBy(playlistTracks.position);
+  }
+
+  // Favorites operations
+  async addFavorite(userId: string, itemId: string, itemType: string): Promise<Favorite> {
+    const [favorite] = await db
+      .insert(favorites)
+      .values({
+        userId,
+        itemId,
+        itemType,
+      })
+      .returning();
+    return favorite;
+  }
+
+  async removeFavorite(userId: string, itemId: string, itemType: string): Promise<void> {
+    await db
+      .delete(favorites)
+      .where(
+        eq(favorites.userId, userId)
+      );
+  }
+
+  async getFavoritesByUser(userId: string): Promise<Favorite[]> {
+    return await db
+      .select()
+      .from(favorites)
+      .where(eq(favorites.userId, userId))
+      .orderBy(desc(favorites.createdAt));
+  }
+
+  async isFavorite(userId: string, itemId: string, itemType: string): Promise<boolean> {
+    const [favorite] = await db
+      .select()
+      .from(favorites)
+      .where(eq(favorites.userId, userId));
+    return !!favorite;
+  }
+
+  // Listening History operations
+  async addListeningHistory(history: InsertListeningHistory): Promise<ListeningHistory> {
+    const [newHistory] = await db.insert(listeningHistory).values(history).returning();
+    return newHistory;
+  }
+
+  async getListeningHistoryByUser(userId: string): Promise<ListeningHistory[]> {
+    return await db
+      .select()
+      .from(listeningHistory)
+      .where(eq(listeningHistory.userId, userId))
+      .orderBy(desc(listeningHistory.playedAt));
+  }
+
+  async getListeningStats(userId: string): Promise<any> {
+    // Return basic stats for now
+    const history = await this.getListeningHistoryByUser(userId);
+    return {
+      totalListens: history.length,
+      totalPlayTime: history.reduce((acc, h) => acc + h.durationPlayed, 0),
+      recentTracks: history.slice(0, 10),
+    };
   }
 
   async createVideo(video: InsertVideo): Promise<Video> {
