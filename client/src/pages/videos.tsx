@@ -95,16 +95,24 @@ export default function Videos() {
                 <CardContent className="p-0">
                   <div className="relative">
                     <img 
-                      src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`} 
+                      src={`https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`} 
                       alt={video.title}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
                       onError={(e) => {
+                        console.error('Image loading error for video:', video.youtubeId);
                         // Fallback to mqdefault if hqdefault fails
                         const img = e.target as HTMLImageElement;
                         if (img.src.includes('hqdefault')) {
+                          console.log('Trying mqdefault for:', video.youtubeId);
                           img.src = `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`;
                         } else if (img.src.includes('mqdefault')) {
+                          console.log('Trying default for:', video.youtubeId);
                           img.src = `https://img.youtube.com/vi/${video.youtubeId}/default.jpg`;
+                        } else {
+                          console.log('All thumbnail formats failed for:', video.youtubeId);
+                          // Show a fallback placeholder
+                          img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDMyMCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMjAiIGhlaWdodD0iMTgwIiBmaWxsPSIjMUExQTFBIi8+Cjx0ZXh0IHg9IjE2MCIgeT0iOTAiIGZpbGw9IiNGRkQ3MDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+VmlkZW8gVGh1bWJuYWlsPC90ZXh0Pgo8L3N2Zz4K';
                         }
                       }}
                     />
