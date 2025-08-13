@@ -86,6 +86,31 @@ export default function Dashboard() {
     }
   };
 
+  const handleDownload = (trackId: string) => {
+    const track = tracks?.find(t => t.id === trackId);
+    if (track?.fullUrl) {
+      // Create a temporary link element to trigger download
+      const link = document.createElement('a');
+      link.href = track.fullUrl;
+      link.download = `${track.title} - ${track.artist}.mp3`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: "Download Started",
+        description: `Downloading ${track.title}...`,
+        variant: "default",
+      });
+    } else {
+      toast({
+        title: "Download Unavailable",
+        description: "This track is not available for download.",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Combine purchases with track data
   const purchasesWithTracks: PurchaseWithTrack[] = purchases?.map(purchase => ({
     ...purchase,
