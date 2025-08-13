@@ -48,7 +48,7 @@ function Router() {
                 window.location.href = "/login";
                 return null;
               }} />
-              <Route component={Landing} />
+              <Route component={NotFound} />
             </>
           ) : (
             <>
