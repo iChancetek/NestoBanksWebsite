@@ -14,6 +14,7 @@ import Music from "@/pages/music";
 import Videos from "@/pages/videos";
 import Checkout from "@/pages/checkout";
 import Dashboard from "@/pages/dashboard";
+import Login from "@/pages/login";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -37,12 +38,13 @@ function Router() {
               <Route path="/" component={Landing} />
               <Route path="/music" component={Music} />
               <Route path="/videos" component={Videos} />
+              <Route path="/login" component={Login} />
               <Route path="/checkout" component={() => {
-                window.location.href = "/api/login";
+                window.location.href = "/login";
                 return null;
               }} />
               <Route path="/dashboard" component={() => {
-                window.location.href = "/api/login";
+                window.location.href = "/login";
                 return null;
               }} />
               <Route component={Landing} />
@@ -52,6 +54,7 @@ function Router() {
               <Route path="/" component={Home} />
               <Route path="/music" component={Music} />
               <Route path="/videos" component={Videos} />
+              <Route path="/login" component={Login} />
               <Route path="/checkout" component={Checkout} />
               <Route path="/dashboard" component={Dashboard} />
               <Route component={NotFound} />

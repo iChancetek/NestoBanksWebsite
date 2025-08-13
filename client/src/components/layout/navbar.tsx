@@ -69,19 +69,19 @@ export function Navbar() {
               </>
             ) : (
               <>
-                <a href="/api/login">
+                <Link href="/login">
                   <Button
                     variant="outline"
                     className="hidden md:block border-gold text-gold hover:bg-gold hover:text-black"
                   >
                     Login
                   </Button>
-                </a>
-                <a href="/api/login">
+                </Link>
+                <Link href="/login">
                   <Button className="bg-gradient-to-r from-gold to-gold-dark text-black hover:shadow-lg hover:shadow-gold/25 font-medium">
                     Sign Up
                   </Button>
-                </a>
+                </Link>
               </>
             )}
             
@@ -121,16 +121,16 @@ export function Navbar() {
                     </>
                   ) : (
                     <>
-                      <a href="/api/login">
+                      <Link href="/login" onClick={() => setIsOpen(false)}>
                         <Button variant="outline" className="w-full border-gold text-gold">
                           Login
                         </Button>
-                      </a>
-                      <a href="/api/login">
+                      </Link>
+                      <Link href="/login" onClick={() => setIsOpen(false)}>
                         <Button className="w-full bg-gradient-to-r from-gold to-gold-dark text-black">
                           Sign Up
                         </Button>
-                      </a>
+                      </Link>
                     </>
                   )}
                 </div>
