@@ -20,6 +20,8 @@ import Login from "@/pages/login";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  console.log('Router state:', { isAuthenticated, isLoading });
+
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
