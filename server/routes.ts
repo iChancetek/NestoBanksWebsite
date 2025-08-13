@@ -338,9 +338,17 @@ async function initializeSampleData() {
       });
     }
 
-    // Initialize authentic Nesto Banks videos
+    // Initialize authentic Nesto Banks videos - ensure we have the latest authentic content
     const existingVideos = await storage.getVideos();
-    if (existingVideos.length === 0) {
+    
+    // Define the authentic Nesto Banks video IDs we should have
+    const authenticVideoIds = ["T0IY9K65g8A", "Yn2m7-zUHOw", "U3HMUIEca1A", "xqcC7BSOpFQ", "T3RDoOqLOHA"];
+    const existingVideoIds = existingVideos.map(v => v.youtubeId);
+    const missingVideos = authenticVideoIds.filter(id => !existingVideoIds.includes(id));
+    
+    // If we're missing authentic videos or have no videos at all, initialize them
+    if (existingVideos.length === 0 || missingVideos.length > 0) {
+      console.log('Initializing authentic Nesto Banks video content...');
       await storage.createVideo({
         title: "Nesto Banks - R U Ready",
         youtubeId: "T0IY9K65g8A",
@@ -385,6 +393,10 @@ async function initializeSampleData() {
         viewCount: "3.1K",
         publishedAt: new Date("2023-05-18"),
       });
+      
+      console.log('Authentic Nesto Banks videos initialized successfully');
+    } else {
+      console.log('Authentic Nesto Banks videos already present in database');
     }
   } catch (error) {
     console.error("Error initializing sample data:", error);
