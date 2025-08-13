@@ -1,0 +1,95 @@
+Develop a dynamic, trendy, sleek, and modern full-stack website for the music artist "Nesto Banks" to market and sell music online. The site should be visually stunning, responsive, and mobile-friendly, using smooth animations, bold typography, and a clean color palette (black, gold, and white for a premium music brand feel).
+
+Website Name: Nesto Banks
+
+Core Features:
+
+Homepage – Eye-catching hero section with Nesto Banks’ name, artist photo, and call-to-action buttons: "Listen Now" and "Buy Music".
+
+Music Store Page – Showcase Nesto Banks’ most popular song "Steppin Out".
+
+Include a music player allowing visitors to preview 45 seconds of the song before purchasing.
+
+Display track title, cover art, and short description.
+
+After 45 seconds, the player should fade out with a pop-up prompting the visitor to "Create an Account to Purchase".
+
+Integrate Stripe for secure payment processing.
+
+Song should be available for digital download after purchase.
+
+Account System – Users must create an account (via email/password or OAuth like Google/Apple) before purchasing.
+
+Store user details securely (hashed passwords, encrypted payment info).
+
+User dashboard showing purchase history and download links.
+
+YouTube Page – Dedicated section to embed and showcase Nesto Banks’ latest YouTube videos in a responsive video gallery.
+
+Navigation – Persistent top navigation bar linking to: Home, Music, Videos, Login/Register, Cart.
+
+Footer – Artist’s copyright, social media links, Stripe badge, and contact email.
+
+AI Integration – RAG Voice AI Assistant:
+
+Add an interactive Voice AI Assistant that answers visitor questions about Nesto Banks, upcoming projects, events, and music releases.
+
+Implement RAG (Retrieval-Augmented Generation) to pull real-time and stored information from a curated knowledge base containing Nesto Banks’ biography, discography, event calendar, and announcements.
+
+The AI should support voice input and output so visitors can speak naturally and hear spoken responses.
+
+Use Web Speech API or a speech-to-text / text-to-speech library for browser voice interaction.
+
+The AI should appear as a floating microphone/chat widget accessible from any page.
+
+Allow users to type or speak their questions.
+
+Knowledge base should be easily updatable by the site admin to reflect new music, events, or press releases.
+
+Technical Requirements:
+
+Frontend: Next.js or React.js for a fast, modern UI with Tailwind CSS or styled-components for styling.
+
+Backend: Node.js (Express) or Python (Flask/Django) for API handling.
+
+Database: PostgreSQL or MongoDB for user accounts, purchases, AI knowledge base, and product info.
+
+Authentication: JWT-based auth for secure login sessions.
+
+Payments: Stripe integration for song purchase transactions.
+
+RAG AI: Use LangChain or LlamaIndex with embeddings stored in a vector database (FAISS, Pinecone, or Weaviate).
+
+Voice Processing: Integrate Web Speech API or OpenAI's Realtime API for speech recognition and voice output.
+
+Media Handling: Store music file securely, allow digital download link only after payment confirmation.
+
+Hosting: Deploy on Vercel, Netlify, or AWS for frontend, and Render/Heroku/Azure for backend.
+
+Design Style:
+
+Minimalist but artist-focused with high-quality images and animated hover effects.
+
+Dark theme with gold accents for a premium feel.
+
+Smooth transitions between pages.
+
+Bonus Features:
+
+SEO optimization for “Nesto Banks” and “Steppin Out” keywords.
+
+Responsive design for all devices.
+
+Integrated analytics for visitor tracking.
+
+Optional newsletter signup to notify fans about new music.
+
+Deliverables:
+
+Complete full-stack code with documentation.
+
+Database schema for accounts, products, RAG AI knowledge base, and transactions.
+
+Stripe integration tested in sandbox and production modes.
+
+Deployment instructions for both frontend and backend.
