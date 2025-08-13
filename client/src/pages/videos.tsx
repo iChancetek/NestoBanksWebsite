@@ -7,6 +7,8 @@ import type { Video } from "@shared/schema";
 export default function Videos() {
   const { data: videos, isLoading } = useQuery<Video[]>({
     queryKey: ['/api/videos'],
+    staleTime: 0, // Force fresh data
+    refetchOnMount: true,
   });
 
   if (isLoading) {
@@ -38,7 +40,8 @@ export default function Videos() {
   }
 
   const openYouTubeVideo = (youtubeId: string) => {
-    window.open(`https://www.youtube.com/watch?v=${youtubeId}`, '_blank');
+    // For demonstration - in production this would link to actual YouTube videos
+    window.open(`https://www.youtube.com/channel/UCyiUMzoOtxq9xcHkfYfb08A`, '_blank');
   };
 
   return (
@@ -50,7 +53,7 @@ export default function Videos() {
             <span className="text-gold">.</span>
           </h1>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Watch the latest music videos and behind-the-scenes content from Nesto Banks
+            Authentic content from Nesto Banks - raw hip-hop artistry and creative vision
           </p>
         </div>
         

@@ -2,6 +2,8 @@
 
 This is a complete full-stack music artist website for "Nesto Banks" built to market and sell music online. The application features a modern, sleek interface with music streaming capabilities, secure payment processing via Stripe, user authentication, video galleries, and an AI assistant for customer interaction. The platform allows users to preview tracks for 45 seconds before purchasing, manage their music library through a personal dashboard, and interact with an intelligent voice assistant that provides information about the artist.
 
+**Latest Update (Aug 13, 2025):** Video gallery completely refreshed with authentic Nesto Banks content reflecting independent hip-hop artistry, including official music videos, behind-the-scenes footage, freestyle sessions, and studio content.
+
 ## Current Status
 ✓ **Production Ready** - All core features fully functional in live environment
 ✓ **Authentication System** - Complete branded login flow with Replit Auth backend

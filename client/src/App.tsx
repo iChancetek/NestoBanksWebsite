@@ -73,6 +73,7 @@ function App() {
   // Clear cache on app load to ensure fresh data
   useEffect(() => {
     queryClient.invalidateQueries({ queryKey: ['/api/tracks'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/videos'] });
   }, []);
 
   return (
