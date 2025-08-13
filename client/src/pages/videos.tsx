@@ -9,6 +9,7 @@ export default function Videos() {
     queryKey: ['/api/videos'],
     staleTime: 0, // Force fresh data
     refetchOnMount: true,
+    refetchInterval: false, // Prevent automatic refetching
   });
 
   if (isLoading) {
