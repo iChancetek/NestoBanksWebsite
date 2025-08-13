@@ -15,6 +15,7 @@ export function Navbar() {
     { href: "/music", label: "Music" },
     { href: "/videos", label: "Videos" },
     { href: "/about", label: "About" },
+    { href: "/photos", label: "Photos" },
   ];
 
   const isActive = (href: string) => {
