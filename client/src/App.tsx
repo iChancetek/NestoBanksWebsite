@@ -20,8 +20,6 @@ import Login from "@/pages/login";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  console.log('Router state:', { isAuthenticated, isLoading });
-
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
@@ -37,7 +35,7 @@ function Router() {
               </div>
             )} />
           ) : !isAuthenticated ? (
-            <>
+            <Switch>
               <Route path="/" component={Landing} />
               <Route path="/music" component={Music} />
               <Route path="/videos" component={Videos} />
@@ -51,9 +49,9 @@ function Router() {
                 return null;
               }} />
               <Route component={NotFound} />
-            </>
+            </Switch>
           ) : (
-            <>
+            <Switch>
               <Route path="/" component={Home} />
               <Route path="/music" component={Music} />
               <Route path="/videos" component={Videos} />
@@ -61,7 +59,7 @@ function Router() {
               <Route path="/checkout" component={Checkout} />
               <Route path="/dashboard" component={Dashboard} />
               <Route component={NotFound} />
-            </>
+            </Switch>
           )}
         </Switch>
       </main>
