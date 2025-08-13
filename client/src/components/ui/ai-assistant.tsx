@@ -18,7 +18,7 @@ export function AIAssistant() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      content: '👋 Hi! I\'m Nesto\'s AI assistant. Ask me about his biography (About page), music tracks and pricing (Music page), video gallery (Videos page), or help navigating the website!',
+      content: 'Hi! I\'m Nesto\'s AI assistant with comprehensive knowledge about his journey, music, and videos. Ask me anything about Nesto Banks - I can provide detailed answers without you having to browse the website!',
       isUser: false,
       timestamp: new Date(),
     }

@@ -319,7 +319,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allKnowledge = await storage.getAiKnowledge();
       
       // Find most relevant knowledge based on keywords
-      let relevantKnowledge = [];
+      let relevantKnowledge: any[] = [];
       let response = "";
       
       // About page keywords
@@ -373,18 +373,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ).slice(0, 1); // Just one biographical entry for general questions
       }
       
-      // Generate response based on relevant knowledge
+      // Generate comprehensive response based on relevant knowledge
       if (relevantKnowledge.length > 0) {
-        // Use the most relevant piece of knowledge
-        const knowledge = relevantKnowledge[0];
-        response = `${knowledge.content}\n\nIs there anything specific you'd like to know more about?`;
+        // For biography/about questions, provide comprehensive background
+        if (relevantKnowledge.some(k => k.category === 'biography' || k.category === 'about')) {
+          const bioKnowledge = relevantKnowledge.filter(k => k.category === 'biography' || k.category === 'about');
+          if (bioKnowledge.length >= 2) {
+            response = `🎤 **About Nesto Banks:**\n\n${bioKnowledge[0].content}\n\n${bioKnowledge[1].content}`;
+          } else {
+            response = `🎤 **About Nesto Banks:**\n\n${bioKnowledge[0].content}`;
+          }
+        }
+        // For music questions, provide track details and pricing
+        else if (relevantKnowledge.some(k => k.category === 'music')) {
+          const musicKnowledge = relevantKnowledge.filter(k => k.category === 'music');
+          let musicResponse = "🎵 **Nesto Banks Music Library:**\n\n";
+          
+          // Find specific track information
+          const steppinOut = musicKnowledge.find(k => k.topic.includes('Steppin Out'));
+          const everybody = musicKnowledge.find(k => k.topic.includes('Southern Soul'));
+          const general = musicKnowledge.find(k => k.topic.includes('Music Page') || k.topic.includes('Library'));
+          
+          if (steppinOut) {
+            musicResponse += `**"Steppin Out"** - ${steppinOut.content}\n\n`;
+          }
+          if (everybody) {
+            musicResponse += `**"The Southern Soul Version of Everybody"** - ${everybody.content}\n\n`;
+          }
+          if (general) {
+            musicResponse += `**How it works:** ${general.content}`;
+          } else if (!steppinOut && !everybody) {
+            musicResponse += musicKnowledge[0].content;
+          }
+          
+          response = musicResponse;
+        }
+        // For video questions, provide video gallery details
+        else if (relevantKnowledge.some(k => k.category === 'videos')) {
+          const videoKnowledge = relevantKnowledge.filter(k => k.category === 'videos');
+          response = `🎬 **Nesto Banks Video Gallery:**\n\n${videoKnowledge[0].content}`;
+        }
+        // For account/technical questions
+        else if (relevantKnowledge.some(k => k.category === 'account' || k.category === 'features')) {
+          response = `⚙️ **Account & Features:**\n\n${relevantKnowledge[0].content}`;
+        }
+        // For social media questions
+        else if (relevantKnowledge.some(k => k.category === 'social')) {
+          response = `📱 **Social Media & Connect:**\n\n${relevantKnowledge[0].content}`;
+        }
+        // Default knowledge response
+        else {
+          response = relevantKnowledge[0].content;
+        }
+        
+        response += "\n\nFeel free to ask me more specific questions!";
       } else {
-        // Fallback responses for unclear queries
+        // Enhanced fallback responses that are more helpful
         const fallbackResponses = [
-          "I can help you learn about Nesto Banks! Ask me about his biography (About page), his music tracks and pricing (Music page), or his video content (Videos page).",
-          "I have comprehensive information about Nesto Banks' story, his music library, video gallery, and website features. What would you like to explore?",
-          "Feel free to ask me about Nesto's background, his tracks like 'Steppin Out' and 'The Southern Soul Version of Everybody', or his video content. I'm here to help!",
-          "I can provide details about Nesto Banks' journey from the Bronx, his available music for purchase, video gallery, or help you navigate the website. What interests you most?"
+          "I'm Nesto Banks' AI assistant! I can tell you about his inspiring journey from the Bronx with Southern roots, his available music tracks ('Steppin Out' for $1.99 and 'The Southern Soul Version of Everybody' for $2.99), his video gallery with 5 authentic YouTube videos, account features, or social media presence. What would you like to know?",
+          "Ask me anything about Nesto! I know all about his biography (born in Bronx with Southern influences), his music (two premium tracks available for purchase with previews), his video content (official music videos and interviews), or website features. What interests you most?",
+          "I have detailed information about Nesto Banks' complete story, from his early life and artistic development to his current music releases and video content. I can also help with account features and purchasing. What would you like to explore?",
+          "I'm here to share everything about Nesto Banks! Whether you want to know his background story, details about his available tracks and pricing, his video gallery, or how to use the website features - just ask!"
         ];
         response = fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
       }
