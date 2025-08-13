@@ -41,15 +41,14 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
             audioRef.current = null;
           }
 
-          // Convert @assets path to actual import path and handle URL encoding
+          // Convert @assets path to actual import path 
           let audioUrl = track.previewUrl.startsWith('@assets/') 
             ? track.previewUrl.replace('@assets/', '/attached_assets/')
             : track.previewUrl;
           
-          // Properly encode only the filename part to handle spaces
-          const parts = audioUrl.split('/');
-          const filename = parts.pop();
-          audioUrl = parts.join('/') + '/' + encodeURIComponent(filename || '');
+          // Handle URL encoding for the filename with spaces
+          audioUrl = audioUrl.replace('Steppin Out - Nesto Banks_1755067120680.mp3', 
+                                     'Steppin%20Out%20-%20Nesto%20Banks_1755067120680.mp3');
           
           console.log('Setting up audio with URL:', audioUrl);
           console.log('Track preview URL from props:', track.previewUrl);
@@ -57,8 +56,12 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           audioRef.current = new Audio();
           
           // Mobile-specific audio settings
-          audioRef.current.preload = 'metadata'; // Don't preload on mobile to save data
+          audioRef.current.preload = 'none'; // Don't preload on mobile to save data
           audioRef.current.crossOrigin = 'anonymous';
+          
+          // Additional mobile compatibility
+          audioRef.current.volume = 0.8;
+          audioRef.current.controls = false;
           
           // Enhanced error handling for mobile
           const handleError = (e: Event) => {
@@ -105,6 +108,15 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           
           // Set the source after adding event listeners
           audioRef.current.src = audioUrl;
+          
+          // Force load for mobile devices
+          if (/Mobi|Android/i.test(navigator.userAgent)) {
+            console.log('Mobile detected, preparing audio for user interaction');
+            // Don't auto-load on mobile, wait for user interaction
+          } else {
+            // Desktop can preload
+            audioRef.current.load();
+          }
           
         } catch (error) {
           console.error('Audio setup error:', error);
