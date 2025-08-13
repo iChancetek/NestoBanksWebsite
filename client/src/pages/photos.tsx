@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Camera, X } from "lucide-react";
 import formalSuitPhoto from "@assets/Screenshot_20230731-220931~3_1755072584683.png";
 import casualSmilePhoto from "@assets/Screenshot_20231001-215628~2_1755072584685.png";
@@ -199,16 +199,14 @@ export default function Photos() {
                 </DialogTrigger>
                 
                 <DialogContent className="max-w-4xl bg-black border-gold/20">
+                  <DialogTitle className="text-2xl font-bold text-gold mb-2">{photo.title}</DialogTitle>
+                  <DialogDescription className="text-gray-300 mb-4">{photo.description}</DialogDescription>
                   <div className="relative">
                     <img
                       src={photo.src}
                       alt={photo.title}
-                      className="w-full h-auto max-h-[80vh] object-contain rounded-lg"
+                      className="w-full h-auto max-h-[70vh] object-contain rounded-lg"
                     />
-                    <div className="mt-4">
-                      <h3 className="text-2xl font-bold text-gold mb-2">{photo.title}</h3>
-                      <p className="text-gray-300">{photo.description}</p>
-                    </div>
                   </div>
                 </DialogContent>
               </Dialog>
