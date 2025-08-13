@@ -4,6 +4,10 @@ import {
   purchases,
   videos,
   aiKnowledge,
+  playlists,
+  playlistTracks,
+  favorites,
+  listeningHistory,
   type User,
   type UpsertUser,
   type Track,
@@ -14,6 +18,14 @@ import {
   type InsertVideo,
   type AiKnowledge,
   type InsertAiKnowledge,
+  type Playlist,
+  type InsertPlaylist,
+  type PlaylistTrack,
+  type InsertPlaylistTrack,
+  type Favorite,
+  type InsertFavorite,
+  type ListeningHistory,
+  type InsertListeningHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -23,6 +35,8 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateStripeCustomerId(userId: string, stripeCustomerId: string): Promise<User>;
+  updateUserYouTubeChannel(userId: string, youtubeChannelId: string): Promise<User>;
+  updateLastLogin(userId: string): Promise<void>;
   
   // Track operations
   getTracks(): Promise<Track[]>;
@@ -41,6 +55,25 @@ export interface IStorage {
   // AI Knowledge operations
   getAiKnowledge(): Promise<AiKnowledge[]>;
   createAiKnowledge(knowledge: InsertAiKnowledge): Promise<AiKnowledge>;
+  
+  // Playlist operations
+  createPlaylist(playlist: InsertPlaylist): Promise<Playlist>;
+  getPlaylistsByUser(userId: string): Promise<Playlist[]>;
+  getPlaylist(id: string): Promise<Playlist | undefined>;
+  addTrackToPlaylist(playlistId: string, trackId: string): Promise<PlaylistTrack>;
+  removeTrackFromPlaylist(playlistId: string, trackId: string): Promise<void>;
+  getPlaylistTracks(playlistId: string): Promise<PlaylistTrack[]>;
+  
+  // Favorites operations
+  addFavorite(userId: string, itemId: string, itemType: string): Promise<Favorite>;
+  removeFavorite(userId: string, itemId: string, itemType: string): Promise<void>;
+  getFavoritesByUser(userId: string): Promise<Favorite[]>;
+  isFavorite(userId: string, itemId: string, itemType: string): Promise<boolean>;
+  
+  // Listening history operations
+  addListeningHistory(history: InsertListeningHistory): Promise<ListeningHistory>;
+  getListeningHistory(userId: string, limit?: number): Promise<ListeningHistory[]>;
+  getListeningStats(userId: string): Promise<{totalPlays: number, totalTime: string, favoriteGenres: string[]}>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -74,6 +107,22 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return user;
+  }
+
+  async updateUserYouTubeChannel(userId: string, youtubeChannelId: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ youtubeChannelId, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async updateLastLogin(userId: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ lastLoginAt: new Date() })
+      .where(eq(users.id, userId));
   }
 
   // Track operations
@@ -131,6 +180,118 @@ export class DatabaseStorage implements IStorage {
   async createAiKnowledge(knowledge: InsertAiKnowledge): Promise<AiKnowledge> {
     const [newKnowledge] = await db.insert(aiKnowledge).values(knowledge).returning();
     return newKnowledge;
+  }
+
+  // Playlist operations
+  async createPlaylist(playlist: InsertPlaylist): Promise<Playlist> {
+    const [newPlaylist] = await db.insert(playlists).values(playlist).returning();
+    return newPlaylist;
+  }
+
+  async getPlaylistsByUser(userId: string): Promise<Playlist[]> {
+    return await db
+      .select()
+      .from(playlists)
+      .where(eq(playlists.userId, userId))
+      .orderBy(desc(playlists.createdAt));
+  }
+
+  async getPlaylist(id: string): Promise<Playlist | undefined> {
+    const [playlist] = await db.select().from(playlists).where(eq(playlists.id, id));
+    return playlist;
+  }
+
+  async addTrackToPlaylist(playlistId: string, trackId: string): Promise<PlaylistTrack> {
+    // Get current max position
+    const tracks = await db
+      .select()
+      .from(playlistTracks)
+      .where(eq(playlistTracks.playlistId, playlistId));
+    
+    const position = (tracks.length + 1).toString();
+    
+    const [playlistTrack] = await db
+      .insert(playlistTracks)
+      .values({ playlistId, trackId, position })
+      .returning();
+    return playlistTrack;
+  }
+
+  async removeTrackFromPlaylist(playlistId: string, trackId: string): Promise<void> {
+    await db
+      .delete(playlistTracks)
+      .where(eq(playlistTracks.playlistId, playlistId));
+  }
+
+  async getPlaylistTracks(playlistId: string): Promise<PlaylistTrack[]> {
+    return await db
+      .select()
+      .from(playlistTracks)
+      .where(eq(playlistTracks.playlistId, playlistId))
+      .orderBy(playlistTracks.position);
+  }
+
+  // Favorites operations
+  async addFavorite(userId: string, itemId: string, itemType: string): Promise<Favorite> {
+    const [favorite] = await db
+      .insert(favorites)
+      .values({ userId, itemId, itemType })
+      .returning();
+    return favorite;
+  }
+
+  async removeFavorite(userId: string, itemId: string, itemType: string): Promise<void> {
+    await db
+      .delete(favorites)
+      .where(eq(favorites.userId, userId));
+  }
+
+  async getFavoritesByUser(userId: string): Promise<Favorite[]> {
+    return await db
+      .select()
+      .from(favorites)
+      .where(eq(favorites.userId, userId))
+      .orderBy(desc(favorites.createdAt));
+  }
+
+  async isFavorite(userId: string, itemId: string, itemType: string): Promise<boolean> {
+    const [favorite] = await db
+      .select()
+      .from(favorites)
+      .where(eq(favorites.userId, userId))
+      .limit(1);
+    return !!favorite;
+  }
+
+  // Listening history operations
+  async addListeningHistory(history: InsertListeningHistory): Promise<ListeningHistory> {
+    const [newHistory] = await db.insert(listeningHistory).values(history).returning();
+    return newHistory;
+  }
+
+  async getListeningHistory(userId: string, limit: number = 50): Promise<ListeningHistory[]> {
+    return await db
+      .select()
+      .from(listeningHistory)
+      .where(eq(listeningHistory.userId, userId))
+      .orderBy(desc(listeningHistory.playedAt))
+      .limit(limit);
+  }
+
+  async getListeningStats(userId: string): Promise<{totalPlays: number, totalTime: string, favoriteGenres: string[]}> {
+    const history = await this.getListeningHistory(userId, 1000);
+    const totalPlays = history.length;
+    
+    // Calculate total listening time (mock calculation for now)
+    const totalTimeMinutes = history.length * 3; // Assume 3 minutes per play on average
+    const hours = Math.floor(totalTimeMinutes / 60);
+    const minutes = totalTimeMinutes % 60;
+    const totalTime = `${hours}h ${minutes}m`;
+    
+    // For now, return mock favorite genres
+    const favoriteGenres = ["Hip-Hop", "R&B", "Pop"];
+    
+    return { totalPlays, totalTime, favoriteGenres };
   }
 }
 

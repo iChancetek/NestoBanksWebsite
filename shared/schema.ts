@@ -31,6 +31,11 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   stripeCustomerId: varchar("stripe_customer_id"),
+  youtubeChannelId: varchar("youtube_channel_id"), // For linking to YouTube account
+  preferredGenres: text("preferred_genres").array(), // Music preferences
+  subscriptionStatus: varchar("subscription_status").default("free"), // 'free', 'premium', 'pro'
+  lastLoginAt: timestamp("last_login_at"),
+  accountStatus: varchar("account_status").default("active"), // 'active', 'suspended', 'deleted'
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -85,6 +90,46 @@ export const aiKnowledge = pgTable("ai_knowledge", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// User playlists for organizing purchased music
+export const playlists = pgTable("playlists", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  isPublic: boolean("is_public").default(false),
+  coverImageUrl: text("cover_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Playlist tracks mapping
+export const playlistTracks = pgTable("playlist_tracks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  playlistId: varchar("playlist_id").references(() => playlists.id).notNull(),
+  trackId: varchar("track_id").references(() => tracks.id).notNull(),
+  position: varchar("position").notNull(), // For ordering tracks in playlist
+  addedAt: timestamp("added_at").defaultNow(),
+});
+
+// User favorites for tracks and videos
+export const favorites = pgTable("favorites", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  itemId: varchar("item_id").notNull(), // Can reference track or video ID
+  itemType: varchar("item_type").notNull(), // 'track' or 'video'
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User listening history
+export const listeningHistory = pgTable("listening_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  trackId: varchar("track_id").references(() => tracks.id).notNull(),
+  playedAt: timestamp("played_at").defaultNow(),
+  durationPlayed: varchar("duration_played"), // How long they listened
+  completedPlay: boolean("completed_play").default(false), // Did they listen to the full track
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -113,6 +158,27 @@ export const insertAiKnowledgeSchema = createInsertSchema(aiKnowledge).omit({
   updatedAt: true,
 });
 
+export const insertPlaylistSchema = createInsertSchema(playlists).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPlaylistTrackSchema = createInsertSchema(playlistTracks).omit({
+  id: true,
+  addedAt: true,
+});
+
+export const insertFavoriteSchema = createInsertSchema(favorites).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertListeningHistorySchema = createInsertSchema(listeningHistory).omit({
+  id: true,
+  playedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -124,3 +190,11 @@ export type Video = typeof videos.$inferSelect;
 export type InsertVideo = z.infer<typeof insertVideoSchema>;
 export type AiKnowledge = typeof aiKnowledge.$inferSelect;
 export type InsertAiKnowledge = z.infer<typeof insertAiKnowledgeSchema>;
+export type Playlist = typeof playlists.$inferSelect;
+export type InsertPlaylist = z.infer<typeof insertPlaylistSchema>;
+export type PlaylistTrack = typeof playlistTracks.$inferSelect;
+export type InsertPlaylistTrack = z.infer<typeof insertPlaylistTrackSchema>;
+export type Favorite = typeof favorites.$inferSelect;
+export type InsertFavorite = z.infer<typeof insertFavoriteSchema>;
+export type ListeningHistory = typeof listeningHistory.$inferSelect;
+export type InsertListeningHistory = z.infer<typeof insertListeningHistorySchema>;

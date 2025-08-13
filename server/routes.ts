@@ -172,6 +172,118 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Playlist routes
+  app.get('/api/playlists', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const playlists = await storage.getPlaylistsByUser(userId);
+      res.json(playlists);
+    } catch (error) {
+      console.error("Error fetching playlists:", error);
+      res.status(500).json({ message: "Failed to fetch playlists" });
+    }
+  });
+
+  app.post('/api/playlists', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { name, description, isPublic } = req.body;
+      
+      const playlist = await storage.createPlaylist({
+        userId,
+        name,
+        description,
+        isPublic: isPublic || false,
+      });
+      
+      res.json(playlist);
+    } catch (error) {
+      console.error("Error creating playlist:", error);
+      res.status(500).json({ message: "Failed to create playlist" });
+    }
+  });
+
+  // Favorites routes
+  app.get('/api/favorites', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const favorites = await storage.getFavoritesByUser(userId);
+      res.json(favorites);
+    } catch (error) {
+      console.error("Error fetching favorites:", error);
+      res.status(500).json({ message: "Failed to fetch favorites" });
+    }
+  });
+
+  app.post('/api/favorites', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { itemId, itemType } = req.body;
+      
+      const favorite = await storage.addFavorite(userId, itemId, itemType);
+      res.json(favorite);
+    } catch (error) {
+      console.error("Error adding favorite:", error);
+      res.status(500).json({ message: "Failed to add favorite" });
+    }
+  });
+
+  // Listening history routes
+  app.get('/api/listening-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const history = await storage.getListeningHistory(userId);
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching listening history:", error);
+      res.status(500).json({ message: "Failed to fetch listening history" });
+    }
+  });
+
+  app.post('/api/listening-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { trackId, durationPlayed, completedPlay } = req.body;
+      
+      const history = await storage.addListeningHistory({
+        userId,
+        trackId,
+        durationPlayed,
+        completedPlay: completedPlay || false,
+      });
+      
+      res.json(history);
+    } catch (error) {
+      console.error("Error adding listening history:", error);
+      res.status(500).json({ message: "Failed to add listening history" });
+    }
+  });
+
+  app.get('/api/listening-stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stats = await storage.getListeningStats(userId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching listening stats:", error);
+      res.status(500).json({ message: "Failed to fetch listening stats" });
+    }
+  });
+
+  // YouTube integration route
+  app.post('/api/user/youtube', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { youtubeChannelId } = req.body;
+      
+      const user = await storage.updateUserYouTubeChannel(userId, youtubeChannelId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating YouTube channel:", error);
+      res.status(500).json({ message: "Failed to update YouTube channel" });
+    }
+  });
+
   // AI Assistant routes (mock responses for MVP)
   app.post('/api/ai/chat', async (req, res) => {
     try {
