@@ -176,11 +176,15 @@ export class DatabaseStorage implements IStorage {
 
   // Video operations
   async getVideos(): Promise<Video[]> {
-    return await db
-      .select()
-      .from(videos)
-      .where(eq(videos.isActive, true))
-      .orderBy(videos.displayOrder);
+    try {
+      return await db
+        .select()
+        .from(videos)
+        .where(eq(videos.isActive, true));
+    } catch (error) {
+      console.error('Error in getVideos:', error);
+      throw error;
+    }
   }
 
   async createVideo(video: InsertVideo): Promise<Video> {

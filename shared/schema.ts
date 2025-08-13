@@ -76,6 +76,7 @@ export const videos = pgTable("videos", {
   description: text("description"),
   viewCount: varchar("view_count"),
   publishedAt: timestamp("published_at"),
+  displayOrder: varchar("display_order"),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
