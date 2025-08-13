@@ -74,6 +74,27 @@
   * {
     @apply border-border;
   }
+  
+  /* Ensure input fields are interactive */
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-clip: padding-box;
+    outline: none;
+    pointer-events: auto !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+  }
+  
+  /* Fix any potential z-index issues */
+  .login-input {
+    position: relative;
+    z-index: 10;
+  }
 
   body {
     @apply bg-background text-foreground font-sans antialiased;

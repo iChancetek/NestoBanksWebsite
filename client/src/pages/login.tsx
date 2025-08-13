@@ -132,7 +132,10 @@ export default function Login() {
                               {...field}
                               type="email"
                               placeholder="your@email.com"
-                              className="bg-darker-gray border-gold/20 text-white placeholder-gray-400"
+                              autoComplete="email"
+                              autoFocus={false}
+                              spellCheck={false}
+                              className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
                             />
                           </FormControl>
                           <FormMessage />
@@ -152,7 +155,9 @@ export default function Login() {
                                 {...field}
                                 type={showPassword ? "text" : "password"}
                                 placeholder="Enter your password"
-                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 pr-10"
+                                autoComplete="current-password"
+                                spellCheck={false}
+                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 pr-10 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
                               />
                               <Button
                                 type="button"
@@ -191,7 +196,9 @@ export default function Login() {
                               <Input
                                 {...field}
                                 placeholder="Nesto"
-                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400"
+                                autoComplete="given-name"
+                                spellCheck={false}
+                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
                               />
                             </FormControl>
                             <FormMessage />
@@ -209,7 +216,9 @@ export default function Login() {
                               <Input
                                 {...field}
                                 placeholder="Banks"
-                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400"
+                                autoComplete="family-name"
+                                spellCheck={false}
+                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
                               />
                             </FormControl>
                             <FormMessage />
@@ -229,7 +238,10 @@ export default function Login() {
                               {...field}
                               type="email"
                               placeholder="your@email.com"
-                              className="bg-darker-gray border-gold/20 text-white placeholder-gray-400"
+                              autoComplete="email"
+                              autoFocus={false}
+                              spellCheck={false}
+                              className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
                             />
                           </FormControl>
                           <FormMessage />
@@ -249,7 +261,9 @@ export default function Login() {
                                 {...field}
                                 type={showPassword ? "text" : "password"}
                                 placeholder="Create a strong password"
-                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 pr-10"
+                                autoComplete="new-password"
+                                spellCheck={false}
+                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 pr-10 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
                               />
                               <Button
                                 type="button"
