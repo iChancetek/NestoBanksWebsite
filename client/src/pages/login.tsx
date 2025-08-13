@@ -234,20 +234,13 @@ export default function Login() {
                         <FormItem>
                           <FormLabel className="text-gold">Email</FormLabel>
                           <FormControl>
-                            <Input
+                            <input
                               {...field}
                               type="email"
                               placeholder="your@email.com"
                               autoComplete="email"
-                              autoFocus={false}
                               spellCheck={false}
-                              onFocus={() => console.log('Signup email field focused')}
-                              onChange={(e) => {
-                                console.log('Signup email changed:', e.target.value);
-                                field.onChange(e);
-                              }}
-                              className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10 cursor-text"
-                              style={{ pointerEvents: 'auto', WebkitUserSelect: 'text', userSelect: 'text' }}
+                              className="flex h-10 w-full rounded-md border bg-darker-gray border-gold/20 px-3 py-2 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none focus:ring-2 focus:ring-gold/20"
                             />
                           </FormControl>
                           <FormMessage />
