@@ -67,8 +67,8 @@ export default function Videos() {
   }
 
   const openYouTubeVideo = (youtubeId: string) => {
-    // Open the specific YouTube channel as provided
-    window.open(`https://www.youtube.com/channel/${youtubeId}`, '_blank');
+    // Open the specific YouTube video
+    window.open(`https://www.youtube.com/watch?v=${youtubeId}`, '_blank');
   };
 
   return (
@@ -80,7 +80,7 @@ export default function Videos() {
             <span className="text-gold">.</span>
           </h1>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Visit the official YouTube channel for the latest content and updates
+            Official music videos and performances from Nesto Banks
           </p>
         </div>
         
