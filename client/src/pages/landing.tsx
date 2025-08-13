@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Play, ShoppingCart } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Landing() {
   return (
@@ -38,12 +39,12 @@ export default function Landing() {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a href="/api/login">
+            <Link href="/music">
               <Button className="group bg-gradient-to-r from-gold to-gold-dark text-black px-8 py-4 rounded-full font-semibold text-lg hover:shadow-2xl hover:shadow-gold/50 transform hover:-translate-y-1 transition-all duration-300">
                 <Play className="w-4 h-4 mr-2 group-hover:mr-3 transition-all" />
                 Listen Now
               </Button>
-            </a>
+            </Link>
             <a href="/api/login">
               <Button variant="outline" className="bg-transparent border-2 border-gold text-gold px-8 py-4 rounded-full font-semibold text-lg hover:bg-gold hover:text-black transition-all duration-300">
                 <ShoppingCart className="w-4 h-4 mr-2" />
@@ -108,11 +109,11 @@ export default function Landing() {
           </div>
           
           <div className="text-center mt-12">
-            <a href="/api/login">
+            <Link href="/music">
               <Button className="bg-gradient-to-r from-gold to-gold-dark text-black px-8 py-3 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-gold/25 transition-all">
-                Get Started Now
+                Browse Music
               </Button>
-            </a>
+            </Link>
           </div>
         </div>
       </section>
