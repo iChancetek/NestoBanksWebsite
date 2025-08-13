@@ -24,105 +24,67 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
   const previewDuration = 45; // 45 seconds preview
 
   useEffect(() => {
-    const setupAudio = async () => {
+    const setupAudio = () => {
       if (track.previewUrl) {
-        try {
-          // Reset states when changing tracks
-          setIsPlaying(false);
-          setCurrentTime(0);
-          setProgress(0);
-          setShowPurchasePrompt(false);
-          setAudioReady(false);
-          setIsLoading(true);
+        // Reset states when changing tracks
+        setIsPlaying(false);
+        setCurrentTime(0);
+        setProgress(0);
+        setShowPurchasePrompt(false);
+        setAudioReady(false);
+        setIsLoading(false); // Don't set loading initially
 
-          // Clean up previous audio instance
-          if (audioRef.current) {
-            audioRef.current.pause();
-            audioRef.current = null;
-          }
+        // Clean up previous audio instance
+        if (audioRef.current) {
+          audioRef.current.pause();
+          audioRef.current.removeEventListener('ended', handlePreviewEnd);
+          audioRef.current = null;
+        }
 
-          // Convert @assets path to actual import path 
-          let audioUrl = track.previewUrl.startsWith('@assets/') 
-            ? track.previewUrl.replace('@assets/', '/attached_assets/')
-            : track.previewUrl;
-          
-          // Handle URL encoding for the filename with spaces
-          audioUrl = audioUrl.replace('Steppin Out - Nesto Banks_1755067120680.mp3', 
-                                     'Steppin%20Out%20-%20Nesto%20Banks_1755067120680.mp3');
-          
-          console.log('Setting up audio with URL:', audioUrl);
-          console.log('Track preview URL from props:', track.previewUrl);
-          
-          audioRef.current = new Audio();
-          
-          // Mobile-specific audio settings
-          audioRef.current.preload = 'none'; // Don't preload on mobile to save data
-          audioRef.current.crossOrigin = 'anonymous';
-          
-          // Additional mobile compatibility
-          audioRef.current.volume = 0.8;
-          audioRef.current.controls = false;
-          
-          // Enhanced error handling for mobile
-          const handleError = (e: Event) => {
-            console.error('Audio loading error:', e);
-            const target = e.target as HTMLAudioElement;
-            console.error('Audio error details:', {
-              error: target.error,
-              networkState: target.networkState,
-              readyState: target.readyState,
-              src: target.src
-            });
-            setIsLoading(false);
-            setAudioReady(false);
-            toast({
-              title: "Loading Failed",
-              description: "Unable to load audio. Check your connection and try again.",
-              variant: "destructive",
-            });
-          };
-          
-          const handleLoadedData = () => {
-            console.log('Audio loaded successfully');
-            setIsLoading(false);
-            setAudioReady(true);
-          };
-
-          const handleCanPlay = () => {
-            console.log('Audio can play');
-            setIsLoading(false);
-            setAudioReady(true);
-          };
-
-          const handleLoadStart = () => {
-            console.log('Audio load started');
-            setIsLoading(true);
-          };
-
-          // Add event listeners
-          audioRef.current.addEventListener('error', handleError);
-          audioRef.current.addEventListener('loadeddata', handleLoadedData);
-          audioRef.current.addEventListener('canplay', handleCanPlay);
-          audioRef.current.addEventListener('loadstart', handleLoadStart);
-          audioRef.current.addEventListener('ended', handlePreviewEnd);
-          
-          // Set the source after adding event listeners
-          audioRef.current.src = audioUrl;
-          
-          // Force load for mobile devices
-          if (/Mobi|Android/i.test(navigator.userAgent)) {
-            console.log('Mobile detected, preparing audio for user interaction');
-            // Don't auto-load on mobile, wait for user interaction
-          } else {
-            // Desktop can preload
-            audioRef.current.load();
-          }
-          
-        } catch (error) {
-          console.error('Audio setup error:', error);
+        // Convert @assets path to actual import path 
+        let audioUrl = track.previewUrl.startsWith('@assets/') 
+          ? track.previewUrl.replace('@assets/', '/attached_assets/')
+          : track.previewUrl;
+        
+        // Handle URL encoding for the filename with spaces
+        audioUrl = encodeURI(audioUrl.replace(/\s+/g, '%20'));
+        
+        console.log('Setting up audio with URL:', audioUrl);
+        
+        // Create audio element with mobile-optimized settings
+        audioRef.current = new Audio();
+        audioRef.current.preload = 'none';
+        audioRef.current.crossOrigin = 'anonymous';
+        audioRef.current.volume = 0.7;
+        
+        // Add event listeners before setting src
+        audioRef.current.addEventListener('ended', handlePreviewEnd);
+        audioRef.current.addEventListener('loadedmetadata', () => {
+          console.log('Audio metadata loaded');
+          setAudioReady(true);
+          setIsLoading(false);
+        });
+        audioRef.current.addEventListener('canplaythrough', () => {
+          console.log('Audio can play through');
+          setAudioReady(true);
+          setIsLoading(false);
+        });
+        audioRef.current.addEventListener('error', (e) => {
+          console.error('Audio error:', e);
           setIsLoading(false);
           setAudioReady(false);
-        }
+          toast({
+            title: "Audio Error",
+            description: "Unable to load audio preview",
+            variant: "destructive",
+          });
+        });
+        
+        // Set source
+        audioRef.current.src = audioUrl;
+        
+        // Mark as ready for mobile (no preloading)
+        setAudioReady(true);
       }
     };
 
@@ -161,11 +123,6 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
   const togglePlayback = async () => {
     if (!audioRef.current) {
       console.error('Audio reference is null');
-      toast({
-        title: "Audio Not Available",
-        description: "Audio preview is not available. Tap to reload.",
-        variant: "destructive",
-      });
       return;
     }
 
@@ -185,82 +142,82 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
         
         setIsLoading(true);
         
-        // Mobile-specific: Force reload if audio isn't ready
+        // Load audio if needed (mobile-friendly)
         if (audioRef.current.readyState < 2) {
-          console.log('Audio not ready, loading...');
-          
           try {
-            // Wait for audio to be ready for mobile
+            audioRef.current.load();
             await new Promise((resolve, reject) => {
-              if (!audioRef.current) {
-                reject(new Error('Audio element not available'));
-                return;
-              }
-
-              const timeout = setTimeout(() => {
-                reject(new Error('Audio loading timeout'));
-              }, 10000); // 10 second timeout
-
-              const handleCanPlay = () => {
+              const timeout = setTimeout(() => reject(new Error('Timeout')), 8000);
+              
+              const onCanPlay = () => {
                 clearTimeout(timeout);
+                audioRef.current?.removeEventListener('canplaythrough', onCanPlay);
+                audioRef.current?.removeEventListener('error', onError);
                 resolve(undefined);
               };
-
-              const handleError = (e: Event) => {
+              
+              const onError = (e: Event) => {
                 clearTimeout(timeout);
+                audioRef.current?.removeEventListener('canplaythrough', onCanPlay);
+                audioRef.current?.removeEventListener('error', onError);
                 reject(e);
               };
-
-              audioRef.current.addEventListener('canplay', handleCanPlay, { once: true });
-              audioRef.current.addEventListener('error', handleError, { once: true });
               
-              // Force load for mobile
-              audioRef.current.load();
+              audioRef.current?.addEventListener('canplaythrough', onCanPlay);
+              audioRef.current?.addEventListener('error', onError);
             });
-          } catch (loadError) {
-            console.error('Audio loading failed:', loadError);
+          } catch (error) {
+            console.error('Audio loading failed:', error);
             setIsLoading(false);
             toast({
-              title: "Loading Failed",
-              description: "Unable to load audio. Check your connection and try again.",
+              title: "Audio Load Error",
+              description: "Unable to load preview. Try again.",
               variant: "destructive",
             });
             return;
           }
         }
         
-        // Reset time if starting from the beginning
-        if (currentTime === 0) {
-          audioRef.current.currentTime = 0;
-        }
+        // Set time position
+        audioRef.current.currentTime = currentTime;
         
-        // Mobile browsers require play() to be called in response to user interaction
-        const playPromise = audioRef.current.play();
-        
-        if (playPromise !== undefined) {
-          await playPromise;
-        }
-        
-        setIsLoading(false);
-        setIsPlaying(true);
-        
-        // Start progress tracking
-        intervalRef.current = setInterval(() => {
-          if (audioRef.current && !audioRef.current.paused) {
-            const time = audioRef.current.currentTime;
-            setCurrentTime(time);
-            setProgress((time / previewDuration) * 100);
-            
-            if (time >= previewDuration) {
-              audioRef.current.pause();
-              setIsPlaying(false);
-              if (intervalRef.current) {
-                clearInterval(intervalRef.current);
-              }
-              handlePreviewEnd();
-            }
+        // Play audio - this MUST be in direct response to user interaction for mobile
+        try {
+          const playPromise = audioRef.current.play();
+          if (playPromise) {
+            await playPromise;
           }
-        }, 500); // More frequent updates for smoother progress
+          
+          setIsPlaying(true);
+          setIsLoading(false);
+        
+          // Start progress tracking
+          intervalRef.current = setInterval(() => {
+            if (audioRef.current && !audioRef.current.paused) {
+              const time = audioRef.current.currentTime;
+              setCurrentTime(time);
+              setProgress((time / previewDuration) * 100);
+              
+              if (time >= previewDuration) {
+                audioRef.current.pause();
+                setIsPlaying(false);
+                if (intervalRef.current) {
+                  clearInterval(intervalRef.current);
+                }
+                handlePreviewEnd();
+              }
+            }
+          }, 500); // More frequent updates for smoother progress
+        } catch (playError) {
+          console.error('Play error:', playError);
+          setIsPlaying(false);
+          setIsLoading(false);
+          toast({
+            title: "Play Error",
+            description: "Unable to start playback. Try again.",
+            variant: "destructive",
+          });
+        }
       }
     } catch (error) {
       console.error('Audio playback error:', error);

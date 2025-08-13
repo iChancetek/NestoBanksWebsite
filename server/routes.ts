@@ -19,24 +19,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupCustomAuth(app);
 
   // Serve audio files from attached_assets with proper CORS and caching
+  // Enhanced mobile audio serving with better CORS and range support
   app.use('/attached_assets', (req, res, next) => {
-    // Set CORS headers for audio files
+    // Comprehensive CORS headers for mobile audio
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Range, Content-Range, Content-Length');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS, POST');
+    res.setHeader('Access-Control-Allow-Headers', 'Range, Content-Range, Content-Length, Content-Type, Accept-Encoding');
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges');
     res.setHeader('Accept-Ranges', 'bytes');
     
-    // Set proper MIME type for audio files
+    // Handle preflight OPTIONS request
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    
+    // Enhanced audio file headers
     if (req.path.endsWith('.mp3')) {
       res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Disposition', 'inline');
+      // Mobile-friendly cache control
+      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
     }
     
     next();
   }, express.static('attached_assets', {
+    maxAge: '1h',
+    etag: true,
+    lastModified: true,
     setHeaders: (res, path) => {
       if (path.endsWith('.mp3')) {
         res.setHeader('Content-Type', 'audio/mpeg');
-        res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+        // Mobile Safari specific headers
+        res.setHeader('X-Content-Type-Options', 'nosniff');
       }
     }
   }));
