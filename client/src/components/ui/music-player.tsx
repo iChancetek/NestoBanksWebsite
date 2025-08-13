@@ -46,8 +46,10 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
             ? track.previewUrl.replace('@assets/', '/attached_assets/')
             : track.previewUrl;
           
-          // Encode the URL properly for spaces and special characters
-          audioUrl = encodeURI(audioUrl);
+          // Properly encode only the filename part to handle spaces
+          const parts = audioUrl.split('/');
+          const filename = parts.pop();
+          audioUrl = parts.join('/') + '/' + encodeURIComponent(filename || '');
           
           console.log('Setting up audio with URL:', audioUrl);
           console.log('Track preview URL from props:', track.previewUrl);
@@ -61,11 +63,18 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           // Enhanced error handling for mobile
           const handleError = (e: Event) => {
             console.error('Audio loading error:', e);
+            const target = e.target as HTMLAudioElement;
+            console.error('Audio error details:', {
+              error: target.error,
+              networkState: target.networkState,
+              readyState: target.readyState,
+              src: target.src
+            });
             setIsLoading(false);
             setAudioReady(false);
             toast({
-              title: "Audio Error",
-              description: "Tap to retry loading the audio preview.",
+              title: "Loading Failed",
+              description: "Unable to load audio. Check your connection and try again.",
               variant: "destructive",
             });
           };

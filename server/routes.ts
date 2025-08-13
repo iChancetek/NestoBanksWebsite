@@ -18,8 +18,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupCustomAuth(app);
 
-  // Serve audio files from attached_assets
-  app.use('/attached_assets', express.static('attached_assets'));
+  // Serve audio files from attached_assets with proper CORS and caching
+  app.use('/attached_assets', (req, res, next) => {
+    // Set CORS headers for audio files
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Range, Content-Range, Content-Length');
+    res.setHeader('Accept-Ranges', 'bytes');
+    
+    // Set proper MIME type for audio files
+    if (req.path.endsWith('.mp3')) {
+      res.setHeader('Content-Type', 'audio/mpeg');
+    }
+    
+    next();
+  }, express.static('attached_assets', {
+    setHeaders: (res, path) => {
+      if (path.endsWith('.mp3')) {
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+      }
+    }
+  }));
 
   // Initialize sample data
   await initializeSampleData();
