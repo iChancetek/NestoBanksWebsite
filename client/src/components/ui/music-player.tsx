@@ -50,15 +50,16 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           ? sourceUrl.replace('@assets/', '/attached_assets/')
           : sourceUrl;
         
-        // Proper URL encoding for mobile compatibility
-        audioUrl = audioUrl?.replace(/\s+/g, '%20') || '';
+        // Proper URL encoding for spaces and special characters
+        if (audioUrl) {
+          audioUrl = encodeURI(audioUrl);
+        }
         
         console.log('Setting up audio with URL:', audioUrl);
         
         // Create audio element with mobile-optimized settings
         audioRef.current = new Audio();
-        audioRef.current.preload = 'none'; // Critical for mobile - no preloading
-        audioRef.current.crossOrigin = 'anonymous';
+        audioRef.current.preload = 'metadata'; // Load metadata for duration info
         audioRef.current.volume = 0.7;
         
         // iOS-specific attributes - critical for mobile compatibility
@@ -79,12 +80,14 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           setIsLoading(false);
         });
         audioRef.current.addEventListener('error', (e) => {
-          console.error('Audio error:', e);
+          const audio = e.target as HTMLAudioElement;
+          console.error('Audio loading failed:', audio?.error || e);
+          console.error('Failed URL:', audioUrl);
           setIsLoading(false);
           setAudioReady(false);
           toast({
             title: "Audio Error",
-            description: "Unable to load audio preview",
+            description: `Unable to load audio: ${track.title}`,
             variant: "destructive",
           });
         });
@@ -92,10 +95,9 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
         // Set source
         if (audioUrl) {
           audioRef.current.src = audioUrl;
+          // Load the audio metadata
+          audioRef.current.load();
         }
-        
-        // Mark as ready for mobile (no preloading)
-        setAudioReady(true);
       }
     };
 

@@ -274,6 +274,26 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(listeningHistory.playedAt));
   }
 
+  async getListeningHistory(userId: string): Promise<ListeningHistory[]> {
+    return await db
+      .select()
+      .from(listeningHistory)
+      .where(eq(listeningHistory.userId, userId))
+      .orderBy(desc(listeningHistory.playedAt));
+  }
+
+  async updateUserYouTubeChannel(userId: string, channelId: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        youtubeChannelId: channelId,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
   async getListeningStats(userId: string): Promise<any> {
     // Return basic stats for now
     const history = await this.getListeningHistoryByUser(userId);
