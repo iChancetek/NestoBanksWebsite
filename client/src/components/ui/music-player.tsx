@@ -46,16 +46,17 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
           ? track.previewUrl.replace('@assets/', '/attached_assets/')
           : track.previewUrl;
         
-        // Handle URL encoding for the filename with spaces
-        audioUrl = encodeURI(audioUrl.replace(/\s+/g, '%20'));
+        // Proper URL encoding for mobile compatibility
+        audioUrl = audioUrl.replace(/\s+/g, '%20');
         
         console.log('Setting up audio with URL:', audioUrl);
         
         // Create audio element with mobile-optimized settings
         audioRef.current = new Audio();
-        audioRef.current.preload = 'none';
+        audioRef.current.preload = 'metadata'; // Changed to metadata for better mobile support
         audioRef.current.crossOrigin = 'anonymous';
         audioRef.current.volume = 0.7;
+        (audioRef.current as any).playsInline = true; // Critical for iOS
         
         // Add event listeners before setting src
         audioRef.current.addEventListener('ended', handlePreviewEnd);
@@ -142,28 +143,51 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
         
         setIsLoading(true);
         
-        // Load audio if needed (mobile-friendly)
-        if (audioRef.current.readyState < 2) {
+        // Mobile-specific loading with better error handling
+        if (audioRef.current.readyState === 0 || audioRef.current.readyState === 1) {
           try {
+            // Force a fresh load for mobile browsers
+            const originalSrc = audioRef.current.src;
+            audioRef.current.src = '';
             audioRef.current.load();
+            audioRef.current.src = originalSrc;
+            
             await new Promise((resolve, reject) => {
-              const timeout = setTimeout(() => reject(new Error('Timeout')), 8000);
+              const timeout = setTimeout(() => reject(new Error('Load timeout after 10 seconds')), 10000);
+              
+              const onLoadedData = () => {
+                clearTimeout(timeout);
+                cleanup();
+                resolve(undefined);
+              };
               
               const onCanPlay = () => {
                 clearTimeout(timeout);
-                audioRef.current?.removeEventListener('canplaythrough', onCanPlay);
-                audioRef.current?.removeEventListener('error', onError);
+                cleanup();
                 resolve(undefined);
               };
               
               const onError = (e: Event) => {
                 clearTimeout(timeout);
-                audioRef.current?.removeEventListener('canplaythrough', onCanPlay);
-                audioRef.current?.removeEventListener('error', onError);
-                reject(e);
+                cleanup();
+                const target = e.target as HTMLAudioElement;
+                console.error('Audio error details:', {
+                  error: target.error?.code,
+                  message: target.error?.message,
+                  src: target.src,
+                  networkState: target.networkState
+                });
+                reject(new Error(`Audio error: ${target.error?.message || 'Unknown error'}`));
               };
               
-              audioRef.current?.addEventListener('canplaythrough', onCanPlay);
+              const cleanup = () => {
+                audioRef.current?.removeEventListener('loadeddata', onLoadedData);
+                audioRef.current?.removeEventListener('canplay', onCanPlay);
+                audioRef.current?.removeEventListener('error', onError);
+              };
+              
+              audioRef.current?.addEventListener('loadeddata', onLoadedData);
+              audioRef.current?.addEventListener('canplay', onCanPlay);
               audioRef.current?.addEventListener('error', onError);
             });
           } catch (error) {
@@ -171,7 +195,7 @@ export function MusicPlayer({ track, onPurchaseClick }: MusicPlayerProps) {
             setIsLoading(false);
             toast({
               title: "Audio Load Error",
-              description: "Unable to load preview. Try again.",
+              description: error instanceof Error ? error.message : "Unable to load preview. Check connection.",
               variant: "destructive",
             });
             return;

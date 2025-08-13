@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MusicPlayer } from "@/components/ui/music-player";
+import { MobileAudioTest } from "@/components/ui/mobile-audio-test";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
@@ -80,6 +81,7 @@ export default function Music() {
         
         {tracks && tracks.length > 0 ? (
           <div className="max-w-4xl mx-auto space-y-8">
+            <MobileAudioTest />
             {tracks.map((track) => (
               <Card 
                 key={track.id} 
