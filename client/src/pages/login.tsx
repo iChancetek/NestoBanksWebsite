@@ -186,97 +186,73 @@ export default function Login() {
                 <Form {...signupForm}>
                   <form onSubmit={signupForm.handleSubmit((data) => signupMutation.mutate(data))} className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
-                      <FormField
-                        control={signupForm.control}
-                        name="firstName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-gold">First Name</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                placeholder="Nesto"
-                                autoComplete="given-name"
-                                spellCheck={false}
-                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                      <div className="space-y-2">
+                        <Label className="text-gold">First Name</Label>
+                        <Input
+                          placeholder="Nesto"
+                          value={signupForm.watch("firstName")}
+                          onChange={(e) => signupForm.setValue("firstName", e.target.value)}
+                          autoComplete="given-name"
+                          className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none"
+                        />
+                        {signupForm.formState.errors.firstName && (
+                          <p className="text-red-500 text-sm">{signupForm.formState.errors.firstName.message}</p>
                         )}
-                      />
+                      </div>
                       
-                      <FormField
-                        control={signupForm.control}
-                        name="lastName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-gold">Last Name</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                placeholder="Banks"
-                                autoComplete="family-name"
-                                spellCheck={false}
-                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                      <div className="space-y-2">
+                        <Label className="text-gold">Last Name</Label>
+                        <Input
+                          placeholder="Banks"
+                          value={signupForm.watch("lastName")}
+                          onChange={(e) => signupForm.setValue("lastName", e.target.value)}
+                          autoComplete="family-name"
+                          className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none"
+                        />
+                        {signupForm.formState.errors.lastName && (
+                          <p className="text-red-500 text-sm">{signupForm.formState.errors.lastName.message}</p>
                         )}
-                      />
+                      </div>
                     </div>
 
-                    <FormField
-                      control={signupForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gold">Email</FormLabel>
-                          <FormControl>
-                            <input
-                              {...field}
-                              type="email"
-                              placeholder="your@email.com"
-                              autoComplete="email"
-                              spellCheck={false}
-                              className="flex h-10 w-full rounded-md border bg-darker-gray border-gold/20 px-3 py-2 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none focus:ring-2 focus:ring-gold/20"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
+                    <div className="space-y-2">
+                      <Label className="text-gold">Email</Label>
+                      <Input
+                        type="email"
+                        placeholder="your@email.com"
+                        value={signupForm.watch("email")}
+                        onChange={(e) => signupForm.setValue("email", e.target.value)}
+                        autoComplete="email"
+                        className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none"
+                      />
+                      {signupForm.formState.errors.email && (
+                        <p className="text-red-500 text-sm">{signupForm.formState.errors.email.message}</p>
                       )}
-                    />
+                    </div>
                     
-                    <FormField
-                      control={signupForm.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gold">Password</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Input
-                                {...field}
-                                type={showPassword ? "text" : "password"}
-                                placeholder="Create a strong password"
-                                autoComplete="new-password"
-                                spellCheck={false}
-                                className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 pr-10 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
-                              />
-                              <Button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 h-auto p-1 bg-transparent hover:bg-transparent"
-                              >
-                                {showPassword ? <EyeOff className="w-4 h-4 text-gray-400" /> : <Eye className="w-4 h-4 text-gray-400" />}
-                              </Button>
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
+                    <div className="space-y-2">
+                      <Label className="text-gold">Password</Label>
+                      <div className="relative">
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Create a strong password"
+                          value={signupForm.watch("password")}
+                          onChange={(e) => signupForm.setValue("password", e.target.value)}
+                          autoComplete="new-password"
+                          className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 pr-10 focus:border-gold focus:bg-darker-gray focus:outline-none"
+                        />
+                        <Button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 h-auto p-1 bg-transparent hover:bg-transparent"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4 text-gray-400" /> : <Eye className="w-4 h-4 text-gray-400" />}
+                        </Button>
+                      </div>
+                      {signupForm.formState.errors.password && (
+                        <p className="text-red-500 text-sm">{signupForm.formState.errors.password.message}</p>
                       )}
-                    />
+                    </div>
 
                     <Button
                       type="submit"
