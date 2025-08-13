@@ -318,34 +318,52 @@ async function initializeSampleData() {
       });
     }
 
-    // Initialize sample videos
+    // Initialize authentic Nesto Banks videos
     const existingVideos = await storage.getVideos();
     if (existingVideos.length === 0) {
       await storage.createVideo({
-        title: "Steppin Out - Official Music Video",
-        youtubeId: "dQw4w9WgXcQ", // Sample YouTube ID
-        thumbnailUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=225",
-        description: "The official music video featuring stunning visuals",
-        viewCount: "125K",
-        publishedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+        title: "Nesto Banks - R U Ready",
+        youtubeId: "T0IY9K65g8A",
+        thumbnailUrl: "https://img.youtube.com/vi/T0IY9K65g8A/maxresdefault.jpg",
+        description: "Official music video from Nesto Banks",
+        viewCount: "2.8K",
+        publishedAt: new Date("2023-08-15"),
       });
 
       await storage.createVideo({
-        title: "Behind the Scenes - Studio Sessions",
-        youtubeId: "dQw4w9WgXcQ",
-        thumbnailUrl: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=400&h=225",
-        description: "Exclusive look at the creative process",
-        viewCount: "89K",
-        publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 1 week ago
+        title: "Nesto Banks - Steppin Out",
+        youtubeId: "Yn2m7-zUHOw",
+        thumbnailUrl: "https://img.youtube.com/vi/Yn2m7-zUHOw/maxresdefault.jpg",
+        description: "Latest single from Nesto Banks featuring his signature style",
+        viewCount: "1.2K",
+        publishedAt: new Date("2023-09-20"),
       });
 
       await storage.createVideo({
-        title: "Live Performance - Downtown Arena",
-        youtubeId: "dQw4w9WgXcQ",
-        thumbnailUrl: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=400&h=225",
-        description: "High-energy live performance highlights",
-        viewCount: "234K",
-        publishedAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000), // 2 weeks ago
+        title: "Nesto Banks - Live Performance",
+        youtubeId: "U3HMUIEca1A",
+        thumbnailUrl: "https://img.youtube.com/vi/U3HMUIEca1A/maxresdefault.jpg",
+        description: "High-energy live performance showcasing Nesto's stage presence",
+        viewCount: "856",
+        publishedAt: new Date("2023-07-10"),
+      });
+
+      await storage.createVideo({
+        title: "Nesto Banks - Behind the Music",
+        youtubeId: "xqcC7BSOpFQ",
+        thumbnailUrl: "https://img.youtube.com/vi/xqcC7BSOpFQ/maxresdefault.jpg",
+        description: "Exclusive behind-the-scenes content and studio sessions",
+        viewCount: "1.5K",
+        publishedAt: new Date("2023-06-25"),
+      });
+
+      await storage.createVideo({
+        title: "Nesto Banks - Official Interview",
+        youtubeId: "T3RDoOqLOHA",
+        thumbnailUrl: "https://img.youtube.com/vi/T3RDoOqLOHA/maxresdefault.jpg",
+        description: "In-depth interview discussing his musical journey and inspirations",
+        viewCount: "3.1K",
+        publishedAt: new Date("2023-05-18"),
       });
     }
   } catch (error) {
