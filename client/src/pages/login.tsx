@@ -111,7 +111,7 @@ export default function Login() {
           </div>
 
           {/* Auth Card */}
-          <Card className="bg-gradient-to-br from-dark-gray to-darker-gray border-gold/20 shadow-2xl">
+          <Card className="bg-gradient-to-br from-dark-gray to-darker-gray border-gold/20 shadow-2xl relative z-0">
             <CardHeader>
               <CardTitle className="text-center text-xl text-gold">
                 {isLogin ? "Welcome Back" : "Join Nesto Banks"}
@@ -241,7 +241,13 @@ export default function Login() {
                               autoComplete="email"
                               autoFocus={false}
                               spellCheck={false}
-                              className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10"
+                              onFocus={() => console.log('Signup email field focused')}
+                              onChange={(e) => {
+                                console.log('Signup email changed:', e.target.value);
+                                field.onChange(e);
+                              }}
+                              className="bg-darker-gray border-gold/20 text-white placeholder-gray-400 focus:border-gold focus:bg-darker-gray focus:outline-none relative z-10 cursor-text"
+                              style={{ pointerEvents: 'auto', WebkitUserSelect: 'text', userSelect: 'text' }}
                             />
                           </FormControl>
                           <FormMessage />
