@@ -1,5 +1,5 @@
 import { Music } from "lucide-react";
-import { SiInstagram, SiYoutube, SiSpotify, SiX, SiFacebook, SiVisa, SiMastercard } from "react-icons/si";
+import { SiInstagram, SiYoutube, SiSpotify, SiX, SiFacebook, SiTiktok, SiVisa, SiMastercard } from "react-icons/si";
 
 export function Footer() {
   return (
@@ -41,6 +41,9 @@ export function Footer() {
               </a>
               <a href="#" className="w-10 h-10 bg-dark-gray border border-gold/30 rounded-full flex items-center justify-center hover:bg-gold hover:text-black transition-all duration-300 group">
                 <SiX className="w-4 h-4 group-hover:scale-110 transition-transform" />
+              </a>
+              <a href="https://www.tiktok.com/@nestobanks_?_t=ZT-8yqUBbHm3os&_r=1" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-dark-gray border border-gold/30 rounded-full flex items-center justify-center hover:bg-gold hover:text-black transition-all duration-300 group">
+                <SiTiktok className="w-4 h-4 group-hover:scale-110 transition-transform" />
               </a>
             </div>
           </div>
