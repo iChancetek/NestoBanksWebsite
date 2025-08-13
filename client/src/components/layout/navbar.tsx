@@ -58,14 +58,20 @@ export function Navbar() {
                     Dashboard
                   </Button>
                 </Link>
-                <a href="/api/logout">
-                  <Button
-                    variant="outline"
-                    className="hidden md:block border-gold text-gold hover:bg-gold hover:text-black"
-                  >
-                    Logout
-                  </Button>
-                </a>
+                <Button
+                  onClick={async () => {
+                    try {
+                      await fetch("/api/auth/logout", { method: "POST" });
+                      window.location.reload();
+                    } catch (error) {
+                      console.error("Logout failed:", error);
+                    }
+                  }}
+                  variant="outline"
+                  className="hidden md:block border-gold text-gold hover:bg-gold hover:text-black"
+                >
+                  Logout
+                </Button>
               </>
             ) : (
               <>
@@ -113,11 +119,21 @@ export function Navbar() {
                           Dashboard
                         </Button>
                       </Link>
-                      <a href="/api/logout">
-                        <Button variant="outline" className="w-full border-gold text-gold">
-                          Logout
-                        </Button>
-                      </a>
+                      <Button 
+                        onClick={async () => {
+                          try {
+                            await fetch("/api/auth/logout", { method: "POST" });
+                            setIsOpen(false);
+                            window.location.reload();
+                          } catch (error) {
+                            console.error("Logout failed:", error);
+                          }
+                        }}
+                        variant="outline" 
+                        className="w-full border-gold text-gold"
+                      >
+                        Logout
+                      </Button>
                     </>
                   ) : (
                     <>

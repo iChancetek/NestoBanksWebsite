@@ -61,7 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/videos', isAuthenticated, async (req, res) => {
+  app.post('/api/videos', isCustomAuthenticated, async (req, res) => {
     try {
       const { title, youtubeId, thumbnailUrl, description, viewCount, publishedAt } = req.body;
       
@@ -82,9 +82,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Purchase routes
-  app.get('/api/purchases', isAuthenticated, async (req: any, res) => {
+  app.get('/api/purchases', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const purchases = await storage.getPurchasesByUser(userId);
       res.json(purchases);
     } catch (error) {
@@ -94,7 +94,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Stripe payment routes
-  app.post("/api/create-payment-intent", isAuthenticated, async (req: any, res) => {
+  app.post("/api/create-payment-intent", isCustomAuthenticated, async (req: any, res) => {
     if (!stripe) {
       return res.status(500).json({ message: "Stripe not configured" });
     }
@@ -114,13 +114,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currency: "usd",
         metadata: {
           trackId,
-          userId: req.user.claims.sub,
+          userId: (req.session as any).userId,
         },
       });
 
       // Create purchase record
       await storage.createPurchase({
-        userId: req.user.claims.sub,
+        userId: (req.session as any).userId,
         trackId,
         stripePaymentIntentId: paymentIntent.id,
         amount: track.price,
@@ -163,9 +163,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Playlist routes
-  app.get('/api/playlists', isAuthenticated, async (req: any, res) => {
+  app.get('/api/playlists', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const playlists = await storage.getPlaylistsByUser(userId);
       res.json(playlists);
     } catch (error) {
@@ -174,9 +174,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/playlists', isAuthenticated, async (req: any, res) => {
+  app.post('/api/playlists', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const { name, description, isPublic } = req.body;
       
       const playlist = await storage.createPlaylist({
@@ -194,9 +194,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Favorites routes
-  app.get('/api/favorites', isAuthenticated, async (req: any, res) => {
+  app.get('/api/favorites', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const favorites = await storage.getFavoritesByUser(userId);
       res.json(favorites);
     } catch (error) {
@@ -205,9 +205,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/favorites', isAuthenticated, async (req: any, res) => {
+  app.post('/api/favorites', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const { itemId, itemType } = req.body;
       
       const favorite = await storage.addFavorite(userId, itemId, itemType);
@@ -219,9 +219,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Listening history routes
-  app.get('/api/listening-history', isAuthenticated, async (req: any, res) => {
+  app.get('/api/listening-history', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const history = await storage.getListeningHistory(userId);
       res.json(history);
     } catch (error) {
@@ -230,9 +230,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/listening-history', isAuthenticated, async (req: any, res) => {
+  app.post('/api/listening-history', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const { trackId, durationPlayed, completedPlay } = req.body;
       
       const history = await storage.addListeningHistory({
@@ -249,9 +249,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/listening-stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/listening-stats', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const stats = await storage.getListeningStats(userId);
       res.json(stats);
     } catch (error) {
@@ -261,9 +261,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // YouTube integration route
-  app.post('/api/user/youtube', isAuthenticated, async (req: any, res) => {
+  app.post('/api/user/youtube', isCustomAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = (req.session as any).userId;
       const { youtubeChannelId } = req.body;
       
       const user = await storage.updateUserYouTubeChannel(userId, youtubeChannelId);
@@ -312,7 +312,7 @@ async function initializeSampleData() {
         artist: "Nesto Banks",
         price: "1.99",
         duration: "3:45",
-        previewUrl: "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav", // Sample preview
+        previewUrl: "/attached_assets/Steppin Out - Nesto Banks_1755067120680.mp3",
         coverArtUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&w=400&h=400",
         description: "An electrifying anthem that captures the essence of ambition and determination. This track showcases Nesto's unique style and powerful vocals.",
       });
